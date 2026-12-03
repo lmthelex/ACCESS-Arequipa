@@ -1,153 +1,287 @@
-research:
-  # RO1.1
-  - id: WP-R1.1.1
-    color: green
-    package: Identify and characterize the available data sources.
-    deliverable: Data source specification document
-    depends_on: []
-  - id: WP-R1.1.2
-    color: yellow
-    package: Design a GPS data collection campaign to obtain the ground-truth dataset.
-    deliverable: GPS data collection campaign document
-    depends_on: [WP-R1.1.1, WP-R1.2.3]
-  - id: WP-R1.1.3
-    color: yellow
-    package: Carry out the GPS data collection campaign and verify the resulting dataset.
-    deliverable: Ground-truth dataset of GPS data
-    depends_on: [WP-R1.1.2, WP-E4.1]
-  # RO1.2
-  - id: WP-R1.2.1
-    color: green
-    package: Review the literature on bus trajectory reconstruction and its evaluation.
-    deliverable: Bus trajectory literature review
-    depends_on: []
-  - id: WP-R1.2.2
-    color: green
-    package: Formally define the bus trajectory reconstruction problem.
-    deliverable: Problem formulation document
-    depends_on: [WP-R1.2.1, WP-R1.1.1]
-  - id: WP-R1.2.3
-    color: green
-    package: Define and justify the scoring scheme for reconstruction accuracy.
-    deliverable: Scoring scheme formulation document
-    depends_on: [WP-R1.2.2]
-  # RO1.3
-  - id: WP-R1.3.1
-    color: green
-    package: Select and adapt candidate approaches from the literature.
-    deliverable: Candidate approaches specification document
-    depends_on: [WP-R1.2.1, WP-R1.2.2]
-  - id: WP-R1.3.2
-    color: green
-    package: Define the experiment design to compare the adapted candidate approaches.
-    deliverable: Experiment design document
-    depends_on: [WP-R1.2.3, WP-R1.1.1]
-  - id: WP-R1.3.3
-    color: green
-    package: Execute the experiments to score the candidate approaches and choose the better.
-    deliverable: Experimental results document
-    depends_on: [WP-R1.3.2, WP-R1.1.3, WP-E5.1, WP-E6.1]
-
-  # RO2.1
-  - id: WP-R2.1.1
-    color: green
-    package: Review the literature on fuel consumption modelling and its calibration and validation.
-    deliverable: Fuel consumption modelling literature review
-    depends_on: []
-  - id: WP-R2.1.2
-    color: green
-    package: Select candidate diesel consumption models.
-    deliverable: Candidate models specification document
-    depends_on: [WP-R2.1.1, WP-R1.1.1]
-  - id: WP-R2.1.3
-    color: green
-    package: Determine the data required to calibrate and validate the candidate models.
-    deliverable: Data requirements document
-    depends_on: [WP-R2.1.2]
-  # RO2.2
-  - id: WP-R2.2.1
-    color: green
-    package: Design a data collection campaign to obtain the diesel consumption dataset.
-    deliverable: Diesel consumption data collection campaign document
-    depends_on: [WP-R2.1.3, WP-R1.1.2]
-  - id: WP-R2.2.2
-    color: green
-    package: Carry out the diesel consumption data collection campaign and verify the resulting dataset.
-    deliverable: Diesel consumption dataset
-    depends_on: [WP-R2.2.1, WP-E4.2]
-  - id: WP-R2.2.3
-    color: green
-    package: Define the experiment design to calibrate, validate and compare the candidate models.
-    deliverable: Experiment design document
-    depends_on: [WP-R2.1.2, WP-R2.2.1]
-  - id: WP-R2.2.4
-    color: green
-    package: Split the dataset into independent calibration and validation sets.
-    deliverable: Calibration and validation datasets
-    depends_on: [WP-R2.2.2, WP-R2.2.3]
-  # RO2.3
-  - id: WP-R2.3.1
-    color: yellow
-    package: Formally define the calibration problem of each candidate model.
-    deliverable: Calibration problem formulation document
-    depends_on: [WP-R2.1.2, WP-R2.2.3]
-  - id: WP-R2.3.2
-    color: yellow
-    package: Execute the calibration of each candidate model.
-    deliverable: Calibration results document
-    depends_on: [WP-R2.3.1, WP-R2.2.4, WP-R1.3.3, WP-E5.2, WP-E6.2]
-  # RO2.4
-  - id: WP-R2.4.1
-    color: yellow
-    package: Execute the validation experiments to score the calibrated models and choose the best.
-    deliverable: Validation experiment results document
-    depends_on: [WP-R2.3.2, WP-R2.2.4]
-
-  # RO3.1
-  - id: WP-R3.1.1
-    color: green
-    package: Review the literature on modeling, parameterizing, and benchmarking electric bus energy consumption.
-    deliverable: Literature review document
-    depends_on: []
-  - id: WP-R3.1.2
-    color: yellow
-    package: Select the electric consumption model.
-    deliverable: Model selection document
-    depends_on: [WP-R3.1.1]
-  - id: WP-R3.1.3
-    color: yellow
-    package: Determine the data required to parameterize and benchmark the selected model.
-    deliverable: Data requirements document
-    depends_on: [WP-R3.1.2]
-  # RO3.2
-  - id: WP-R3.2.1
-    color: red
-    package: Select the representative battery-electric buses for Arequipa's routes.
-    deliverable: Reference bus selection document
-    depends_on: [WP-R3.1.3, WP-R1.1.1]
-  - id: WP-R3.2.2
-    color: red
-    package: Collect and document the parameter set of the representative buses.
-    deliverable: Electric bus parameter set document
-    depends_on: [WP-R3.2.1, WP-R2.2.2, WP-E4.3]
-  # RO3.3
-  - id: WP-R3.3.1
-    color: red
-    package: Collect and select the benchmark cases for the representative buses.
-    deliverable: Benchmark dataset
-    depends_on: [WP-R3.1.3, WP-R3.2.1, WP-E4.3]
-  - id: WP-R3.3.2
-    color: red
-    package: Define the experiment design to benchmark the parameterized model.
-    deliverable: Experiment design document
-    depends_on: [WP-R3.3.1, WP-R3.2.2]
-  - id: WP-R3.3.3
-    color: red
-    package: Execute the benchmark experiments.
-    deliverable: Test cycle benchmark results document
-    depends_on: [WP-R3.3.2, WP-E5.3, WP-E6.3]
-  - id: WP-R3.3.4
-    color: red
-    package: Execute the benchmark experiments on Arequipa's routes against comparable fleets.
-    deliverable: Fleet benchmark results document
-    depends_on: [WP-R3.3.3, WP-R1.3.3, WP-E5.3, WP-E6.3]
+branches:
+  - id: R
+    name: Research
+    work_packages:
+      - id: WP-R1.1.1
+        color: green
+        package: Identify and characterize the available data sources.
+        start: 2026-12-07
+        end: 2026-12-18
+        deliverable: Data source specification document
+        depends_on: []
+      - id: WP-R1.1.2
+        color: yellow
+        package: Design a GPS data collection campaign to obtain the ground-truth dataset.
+        start: 2027-01-14
+        end: 2027-01-20
+        deliverable: GPS data collection campaign document
+        depends_on: [WP-R1.1.1, WP-R1.2.3]
+      - id: WP-R1.1.3
+        color: yellow
+        package: Carry out the GPS data collection campaign and verify the resulting dataset.
+        start: 2027-01-21
+        end: 2027-02-10
+        deliverable: Ground-truth dataset of GPS data
+        depends_on: [WP-R1.1.2, WP-E4.1]
+      - id: WP-R1.2.1
+        color: green
+        package: Review the literature on bus trajectory reconstruction and its evaluation.
+        start: 2026-12-07
+        end: 2026-12-25
+        deliverable: Bus trajectory literature review
+        depends_on: []
+      - id: WP-R1.2.2
+        color: green
+        package: Formally define the bus trajectory reconstruction problem.
+        start: 2026-12-28
+        end: 2027-01-01
+        deliverable: Problem formulation document
+        depends_on: [WP-R1.2.1, WP-R1.1.1]
+      - id: WP-R1.2.3
+        color: green
+        package: Define and justify the scoring scheme for reconstruction accuracy.
+        start: 2027-01-04
+        end: 2027-01-13
+        deliverable: Scoring scheme formulation document
+        depends_on: [WP-R1.2.2]
+      - id: WP-R1.3.1
+        color: green
+        package: Select and adapt candidate approaches from the literature.
+        start: 2027-01-04
+        end: 2027-01-15
+        deliverable: Candidate approaches specification document
+        depends_on: [WP-R1.2.1, WP-R1.2.2]
+      - id: WP-R1.3.2
+        color: green
+        package: Define the experiment design to compare the adapted candidate approaches.
+        start: 2027-01-18
+        end: 2027-01-21
+        deliverable: Experiment design document
+        depends_on: [WP-R1.3.1, WP-R1.2.3, WP-R1.1.1]
+      - id: WP-R1.3.3
+        color: green
+        package: Execute the experiments to score the candidate approaches and choose the better.
+        start: 2027-03-01
+        end: 2027-03-10
+        deliverable: Experimental results document
+        depends_on: [WP-R1.3.2, WP-R1.1.3, WP-E5.1, WP-E6.1]
+      - id: WP-R2.1.1
+        color: green
+        package: Review the literature on fuel consumption modelling and its calibration and validation.
+        start: 2026-12-07
+        end: 2026-12-25
+        deliverable: Fuel consumption modelling literature review
+        depends_on: []
+      - id: WP-R2.1.2
+        color: green
+        package: Select candidate diesel consumption models.
+        start: 2026-12-28
+        end: 2027-01-01
+        deliverable: Candidate models specification document
+        depends_on: [WP-R2.1.1, WP-R1.1.1]
+      - id: WP-R2.1.3
+        color: green
+        package: Determine the data required to calibrate and validate the candidate models.
+        start: 2027-01-04
+        end: 2027-01-06
+        deliverable: Data requirements document
+        depends_on: [WP-R2.1.2]
+      - id: WP-R2.2.1
+        color: green
+        package: Design a data collection campaign to obtain the diesel consumption dataset.
+        start: 2027-01-21
+        end: 2027-01-27
+        deliverable: Diesel consumption data collection campaign document
+        depends_on: [WP-R2.1.3, WP-R1.1.2]
+      - id: WP-R2.2.2
+        color: green
+        package: Carry out the diesel consumption data collection campaign and verify the resulting dataset.
+        start: 2027-01-28
+        end: 2027-02-24
+        deliverable: Diesel consumption dataset
+        depends_on: [WP-R2.2.1, WP-E4.2]
+      - id: WP-R2.2.3
+        color: green
+        package: Define the experiment design to calibrate, validate and compare the candidate models.
+        start: 2027-01-28
+        end: 2027-02-02
+        deliverable: Experiment design document
+        depends_on: [WP-R2.1.2, WP-R2.2.1]
+      - id: WP-R2.2.4
+        color: green
+        package: Split the dataset into independent calibration and validation sets.
+        start: 2027-02-25
+        end: 2027-02-26
+        deliverable: Calibration and validation datasets
+        depends_on: [WP-R2.2.2, WP-R2.2.3]
+      - id: WP-R2.3.1
+        color: yellow
+        package: Formally define the calibration problem of each candidate model.
+        start: 2027-02-03
+        end: 2027-02-09
+        deliverable: Calibration problem formulation document
+        depends_on: [WP-R2.1.2, WP-R2.2.3]
+      - id: WP-R2.3.2
+        color: yellow
+        package: Execute the calibration of each candidate model.
+        start: 2027-03-29
+        end: 2027-04-09
+        deliverable: Calibration results document
+        depends_on: [WP-R2.3.1, WP-R2.2.4, WP-R1.3.3, WP-E5.2, WP-E6.2]
+      - id: WP-R2.4.1
+        color: yellow
+        package: Execute the validation experiments to score the calibrated models and choose the best.
+        start: 2027-04-12
+        end: 2027-04-21
+        deliverable: Validation experiment results document
+        depends_on: [WP-R2.3.2, WP-R2.2.4]
+      - id: WP-R3.1.1
+        color: green
+        package: Review the literature on modeling, parameterizing, and benchmarking electric bus energy consumption.
+        start: 2026-12-07
+        end: 2026-12-22
+        deliverable: Literature review document
+        depends_on: []
+      - id: WP-R3.1.2
+        color: yellow
+        package: Select the electric consumption model.
+        start: 2026-12-23
+        end: 2026-12-25
+        deliverable: Model selection document
+        depends_on: [WP-R3.1.1]
+      - id: WP-R3.1.3
+        color: yellow
+        package: Determine the data required to parameterize and benchmark the selected model.
+        start: 2026-12-28
+        end: 2026-12-30
+        deliverable: Data requirements document
+        depends_on: [WP-R3.1.2]
+      - id: WP-R3.2.1
+        color: red
+        package: Select the representative battery-electric buses for Arequipa's routes.
+        start: 2026-12-31
+        end: 2027-01-06
+        deliverable: Reference bus selection document
+        depends_on: [WP-R3.1.3, WP-R1.1.1]
+      - id: WP-R3.2.2
+        color: red
+        package: Collect and document the parameter set of the representative buses.
+        start: 2027-02-25
+        end: 2027-03-10
+        deliverable: Electric bus parameter set document
+        depends_on: [WP-R3.2.1, WP-R2.2.2, WP-E4.3]
+      - id: WP-R3.3.1
+        color: red
+        package: Collect and select the benchmark cases for the representative buses.
+        start: 2027-01-19
+        end: 2027-01-28
+        deliverable: Benchmark dataset
+        depends_on: [WP-R3.1.3, WP-R3.2.1, WP-E4.3]
+      - id: WP-R3.3.2
+        color: red
+        package: Define the experiment design to benchmark the parameterized model.
+        start: 2027-03-11
+        end: 2027-03-15
+        deliverable: Experiment design document
+        depends_on: [WP-R3.3.1, WP-R3.2.2]
+      - id: WP-R3.3.3
+        color: red
+        package: Execute the benchmark experiments.
+        start: 2027-04-16
+        end: 2027-04-22
+        deliverable: Test cycle benchmark results document
+        depends_on: [WP-R3.3.2, WP-E5.3, WP-E6.3]
+      - id: WP-R3.3.4
+        color: red
+        package: Execute the benchmark experiments on Arequipa's routes against comparable fleets.
+        start: 2027-04-23
+        end: 2027-04-30
+        deliverable: Fleet benchmark results document
+        depends_on: [WP-R3.3.3, WP-R1.3.3, WP-E5.3, WP-E6.3]
+  - id: E
+    name: Engineering
+    work_packages:
+      - id: WP-E1.1
+        color: red
+        package: Specify the system requirements of the platform.
+        start: 2026-12-07
+        end: 2026-12-18  # 10 days, 50 h
+        deliverable: System requirements specification document
+        depends_on: []
+      - id: WP-E2.1
+        color: red
+        package: Define the software architecture of the platform.
+        start: 2026-12-21
+        end: 2027-01-01  # 10 days, 50 h
+        deliverable: Software architecture document
+        depends_on: [WP-E1.1]
+      - id: WP-E3.1
+        color: red
+        package: Produce the detailed design of the core components.
+        start: 2027-01-04
+        end: 2027-01-15  # 10 days, 50 h
+        deliverable: Detailed design document
+        depends_on: [WP-E2.1]
+      - id: WP-E4.1
+        color: red
+        package: Define the data model for the GPS and ground-truth data.
+        start: 2027-01-04
+        end: 2027-01-08  # 5 days, 25 h
+        deliverable: Data model document, increment 1
+        depends_on: [WP-E2.1, WP-R1.1.1]
+      - id: WP-E4.2
+        color: red
+        package: Extend the data model to the diesel consumption data.
+        start: 2027-01-11
+        end: 2027-01-13  # 3 days, 15 h
+        deliverable: Data model document, increment 2
+        depends_on: [WP-E4.1, WP-R2.1.3]
+      - id: WP-E4.3
+        color: red
+        package: Extend the data model to the electric bus parameters and benchmark cases.
+        start: 2027-01-14
+        end: 2027-01-18  # 3 days, 15 h
+        deliverable: Data model document, increment 3
+        depends_on: [WP-E4.2, WP-R3.1.3]
+      - id: WP-E5.1
+        color: red
+        package: Implement the first increment of the platform.
+        start: 2027-01-18
+        end: 2027-02-19  # 25 days, 125 h
+        deliverable: Platform source code, increment 1
+        depends_on: [WP-E3.1, WP-E4.1, WP-R1.2.3, WP-R1.3.1]
+      - id: WP-E5.2
+        color: red
+        package: Implement the second increment of the platform.
+        start: 2027-02-22
+        end: 2027-03-19  # 20 days, 100 h
+        deliverable: Platform source code, increment 2
+        depends_on: [WP-E5.1, WP-E4.2, WP-R2.1.2, WP-R2.3.1]
+      - id: WP-E5.3
+        color: red
+        package: Implement the third increment of the platform.
+        start: 2027-03-22
+        end: 2027-04-09  # 15 days, 75 h
+        deliverable: Platform source code, increment 3
+        depends_on: [WP-E5.2, WP-E4.3, WP-R3.1.2]
+      - id: WP-E6.1
+        color: red
+        package: Verify the first increment of the platform.
+        start: 2027-02-22
+        end: 2027-02-26  # 5 days, 25 h
+        deliverable: Verification report document, increment 1
+        depends_on: [WP-E5.1]
+      - id: WP-E6.2
+        color: red
+        package: Verify the second increment of the platform.
+        start: 2027-03-22
+        end: 2027-03-26  # 5 days, 25 h
+        deliverable: Verification report document, increment 2
+        depends_on: [WP-E5.2]
+      - id: WP-E6.3
+        color: red
+        package: Verify the third increment of the platform.
+        start: 2027-04-12
+        end: 2027-04-15  # 4 days, 20 h
+        deliverable: Verification report document, increment 3
+        depends_on: [WP-E5.3]

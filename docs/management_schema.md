@@ -109,20 +109,22 @@ branches:
     name: Research
     work_packages:
       - id: WP-R1
-        name: "..."
-        deliverable: "..."
+        color: green
+        package: "..."
         start: YYYY-MM-DD
         end: YYYY-MM-DD
+        deliverable: "..."
         depends_on: [] # list of work package IDs
   - id: E
     name: Engineering
     work_packages:
       - id: WP-E1
-        name: "..."
-        deliverable: "..."
+        color: green
+        package: "..."
         start: YYYY-MM-DD
         end: YYYY-MM-DD
-        depends_on: []
+        deliverable: "..."
+        depends_on: [] # list of work package IDs
 ```
 
 ### traceability.yaml

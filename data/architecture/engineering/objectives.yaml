@@ -1,0 +1,17 @@
+objectives:
+  - id: EO1
+    color: green
+    statement: Specify the system requirements of the platform.
+  - id: EO2
+    color: green
+    statement: Define the software architecture of the platform.
+  - id: EO3
+    color: green
+    statement: Produce the detailed design of the platform components.
+  - id: EO4
+    color: green
+    statement: Define the data model of the platform.
+  - id: EO5
+    color: green
+    statement: Specify the testing strategy for the platform.
+

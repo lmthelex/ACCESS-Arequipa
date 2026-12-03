@@ -1,0 +1,153 @@
+research:
+  # RO1.1
+  - id: WP-R1.1.1
+    color: green
+    package: Identify and characterize the available data sources.
+    deliverable: Data source specification document
+    depends_on: []
+  - id: WP-R1.1.2
+    color: yellow
+    package: Design a GPS data collection campaign to obtain the ground-truth dataset.
+    deliverable: GPS data collection campaign document
+    depends_on: [WP-R1.1.1, WP-R1.2.3]
+  - id: WP-R1.1.3
+    color: yellow
+    package: Carry out the GPS data collection campaign and verify the resulting dataset.
+    deliverable: Ground-truth dataset of GPS data
+    depends_on: [WP-R1.1.2, WP-E4.1]
+  # RO1.2
+  - id: WP-R1.2.1
+    color: green
+    package: Review the literature on bus trajectory reconstruction and its evaluation.
+    deliverable: Bus trajectory literature review
+    depends_on: []
+  - id: WP-R1.2.2
+    color: green
+    package: Formally define the bus trajectory reconstruction problem.
+    deliverable: Problem formulation document
+    depends_on: [WP-R1.2.1, WP-R1.1.1]
+  - id: WP-R1.2.3
+    color: green
+    package: Define and justify the scoring scheme for reconstruction accuracy.
+    deliverable: Scoring scheme formulation document
+    depends_on: [WP-R1.2.2]
+  # RO1.3
+  - id: WP-R1.3.1
+    color: green
+    package: Select and adapt candidate approaches from the literature.
+    deliverable: Candidate approaches specification document
+    depends_on: [WP-R1.2.1, WP-R1.2.2]
+  - id: WP-R1.3.2
+    color: green
+    package: Define the experiment design to compare the adapted candidate approaches.
+    deliverable: Experiment design document
+    depends_on: [WP-R1.2.3, WP-R1.1.1]
+  - id: WP-R1.3.3
+    color: green
+    package: Execute the experiments to score the candidate approaches and choose the better.
+    deliverable: Experimental results document
+    depends_on: [WP-R1.3.2, WP-R1.1.3, WP-E5.1, WP-E6.1]
+
+  # RO2.1
+  - id: WP-R2.1.1
+    color: green
+    package: Review the literature on fuel consumption modelling and its calibration and validation.
+    deliverable: Fuel consumption modelling literature review
+    depends_on: []
+  - id: WP-R2.1.2
+    color: green
+    package: Select candidate diesel consumption models.
+    deliverable: Candidate models specification document
+    depends_on: [WP-R2.1.1, WP-R1.1.1]
+  - id: WP-R2.1.3
+    color: green
+    package: Determine the data required to calibrate and validate the candidate models.
+    deliverable: Data requirements document
+    depends_on: [WP-R2.1.2]
+  # RO2.2
+  - id: WP-R2.2.1
+    color: green
+    package: Design a data collection campaign to obtain the diesel consumption dataset.
+    deliverable: Diesel consumption data collection campaign document
+    depends_on: [WP-R2.1.3, WP-R1.1.2]
+  - id: WP-R2.2.2
+    color: green
+    package: Carry out the diesel consumption data collection campaign and verify the resulting dataset.
+    deliverable: Diesel consumption dataset
+    depends_on: [WP-R2.2.1, WP-E4.2]
+  - id: WP-R2.2.3
+    color: green
+    package: Define the experiment design to calibrate, validate and compare the candidate models.
+    deliverable: Experiment design document
+    depends_on: [WP-R2.1.2, WP-R2.2.1]
+  - id: WP-R2.2.4
+    color: green
+    package: Split the dataset into independent calibration and validation sets.
+    deliverable: Calibration and validation datasets
+    depends_on: [WP-R2.2.2, WP-R2.2.3]
+  # RO2.3
+  - id: WP-R2.3.1
+    color: yellow
+    package: Formally define the calibration problem of each candidate model.
+    deliverable: Calibration problem formulation document
+    depends_on: [WP-R2.1.2, WP-R2.2.3]
+  - id: WP-R2.3.2
+    color: yellow
+    package: Execute the calibration of each candidate model.
+    deliverable: Calibration results document
+    depends_on: [WP-R2.3.1, WP-R2.2.4, WP-R1.3.3, WP-E5.2, WP-E6.2]
+  # RO2.4
+  - id: WP-R2.4.1
+    color: yellow
+    package: Execute the validation experiments to score the calibrated models and choose the best.
+    deliverable: Validation experiment results document
+    depends_on: [WP-R2.3.2, WP-R2.2.4]
+
+  # RO3.1
+  - id: WP-R3.1.1
+    color: green
+    package: Review the literature on modeling, parameterizing, and benchmarking electric bus energy consumption.
+    deliverable: Literature review document
+    depends_on: []
+  - id: WP-R3.1.2
+    color: yellow
+    package: Select the electric consumption model.
+    deliverable: Model selection document
+    depends_on: [WP-R3.1.1]
+  - id: WP-R3.1.3
+    color: yellow
+    package: Determine the data required to parameterize and benchmark the selected model.
+    deliverable: Data requirements document
+    depends_on: [WP-R3.1.2]
+  # RO3.2
+  - id: WP-R3.2.1
+    color: red
+    package: Select the representative battery-electric buses for Arequipa's routes.
+    deliverable: Reference bus selection document
+    depends_on: [WP-R3.1.3, WP-R1.1.1]
+  - id: WP-R3.2.2
+    color: red
+    package: Collect and document the parameter set of the representative buses.
+    deliverable: Electric bus parameter set document
+    depends_on: [WP-R3.2.1, WP-R2.2.2, WP-E4.3]
+  # RO3.3
+  - id: WP-R3.3.1
+    color: red
+    package: Collect and select the benchmark cases for the representative buses.
+    deliverable: Benchmark dataset
+    depends_on: [WP-R3.1.3, WP-R3.2.1, WP-E4.3]
+  - id: WP-R3.3.2
+    color: red
+    package: Define the experiment design to benchmark the parameterized model.
+    deliverable: Experiment design document
+    depends_on: [WP-R3.3.1, WP-R3.2.2]
+  - id: WP-R3.3.3
+    color: red
+    package: Execute the benchmark experiments.
+    deliverable: Test cycle benchmark results document
+    depends_on: [WP-R3.3.2, WP-E5.3, WP-E6.3]
+  - id: WP-R3.3.4
+    color: red
+    package: Execute the benchmark experiments on Arequipa's routes against comparable fleets.
+    deliverable: Fleet benchmark results document
+    depends_on: [WP-R3.3.3, WP-R1.3.3, WP-E5.3, WP-E6.3]

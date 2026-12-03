@@ -24,11 +24,11 @@ objectives:
   - id: RO2.3
     question: RQ2
     color: yellow
-    statement: Calibrate the selected consumption model on the calibration set.
+    statement: Calibrate the candidate consumption models on the calibration set.
   - id: RO2.4
     question: RQ2
     color: yellow
-    statement: Validate the calibrated model on the validation set and decompose the residual error into its key sources.
+    statement: Validate and compare the calibrated models on the validation set, and decompose the residual error of the most accurate one into its key sources.
   # RQ3
   - id: RO3.1
     question: RQ3

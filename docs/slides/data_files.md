@@ -159,17 +159,17 @@ Every field has the type given in its file's table, and every required field is 
 
 | Identifier | Rule |
 |-----|------|
-| `VAL-A` | IDs are unique within each file. |
-| `VAL-B` | Every `id` matches the pattern of its file, as given in the [ID conventions](#id-conventions) table. |
-| `VAL-C` | `general_objective.yaml` has exactly one entry, and its `id` is `GO`. |
-| `VAL-D` | The `question` of every research objective is the ID of an existing research question. |
-| `VAL-E` | The `question` of every research objective matches its ID. A research objective `RO<q>.<o>` has the question `RQ<q>`. |
-| `VAL-F` | The `objective` of every work package is the ID of an existing research objective or engineering objective. |
-| `VAL-G` | The `objective` of every work package matches its ID. A research package `WP-R<q>.<o>.<w>` has the objective `RO<q>.<o>`, and an engineering package `WP-E<o>.<w>` has the objective `EO<o>`. |
-| `VAL-H` | Every item in `depends_on` is the ID of an existing work package. |
-| `VAL-I` | The dependencies in `wbs.yaml` have no cycles. A work package that depends on itself counts as a cycle. |
-| `VAL-J` | The `start` of every work package is on or before its `end`. |
-| `VAL-K` | Every work package starts after each of its dependencies ends. Its `start` is later than the `end` of every package in its `depends_on`. |
-| `VAL-L` | The `start` and `end` of every work package fall on a working day, Monday to Friday. |
-| `VAL-M` | Every `color` in research objectives, engineering objectives and work packages is `green`, `yellow` or `red`. |
+| `VAL-DATA-1` | IDs are unique within each file. |
+| `VAL-DATA-2` | Every `id` matches the pattern of its file, as given in the [ID conventions](#id-conventions) table. |
+| `VAL-DATA-3` | `general_objective.yaml` has exactly one entry, and its `id` is `GO`. |
+| `VAL-DATA-4` | The `question` of every research objective is the ID of an existing research question. |
+| `VAL-DATA-5` | The `question` of every research objective matches its ID. A research objective `RO<q>.<o>` has the question `RQ<q>`. |
+| `VAL-DATA-6` | The `objective` of every work package is the ID of an existing research objective or engineering objective. |
+| `VAL-DATA-7` | The `objective` of every work package matches its ID. A research package `WP-R<q>.<o>.<w>` has the objective `RO<q>.<o>`, and an engineering package `WP-E<o>.<w>` has the objective `EO<o>`. |
+| `VAL-DATA-8` | Every item in `depends_on` is the ID of an existing work package. |
+| `VAL-DATA-9` | The dependencies in `wbs.yaml` have no cycles. A work package that depends on itself counts as a cycle. |
+| `VAL-DATA-10` | The `start` of every work package is on or before its `end`. |
+| `VAL-DATA-11` | Every work package starts after each of its dependencies ends. Its `start` is later than the `end` of every package in its `depends_on`. |
+| `VAL-DATA-12` | The `start` and `end` of every work package fall on a working day, Monday to Friday. |
+| `VAL-DATA-13` | Every `color` in research objectives, engineering objectives and work packages is `green`, `yellow` or `red`. |
 

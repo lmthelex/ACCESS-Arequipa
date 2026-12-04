@@ -23,8 +23,19 @@ if (!Number.isInteger(port) || port <= 0) {
 	);
 }
 
+// The slide canvas size, as <width>x<height> in pixels, with a 16 by 9 aspect ratio.
+const resolution = /^(\d+)x(\d+)$/.exec(env.SLIDE_RESOLUTION ?? "");
+const slideWidth = Number(resolution?.[1]);
+const slideHeight = Number(resolution?.[2]);
+if (!resolution || slideWidth <= 0 || slideWidth * 9 !== slideHeight * 16) {
+	throw new Error(
+		"SLIDE_RESOLUTION is missing or invalid. Use <width>x<height> with a 16 by 9 aspect ratio, such as 1920x1080.",
+	);
+}
+
 // https://astro.build/config
 export default defineConfig({
+	outDir: fileURLToPath(new URL("../../dist/management", import.meta.url)),
 	server: { port },
 	integrations: [react()],
 	vite: {

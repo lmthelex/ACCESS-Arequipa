@@ -43,21 +43,26 @@ To add a package on purpose, use `bun add`. It updates both `package.json` and `
 bun add <package>
 ```
 
-## Set the port
+## Set the environment variables
 
-The port of the dev server and the preview server comes from the `.env` file at the root of the repository. Git ignores `.env`, so create it from the committed `.env.example`, from the repository root.
+The site reads its settings from the `.env` file at the root of the repository. Git ignores `.env`, so create it from the committed `.env.example`, from the repository root.
 
 ```bash
 cp .env.example .env
 ```
 
-The file sets one variable.
+The file sets two variables.
 
 ```dotenv
 SLIDE_PORT=4321
+SLIDE_RESOLUTION=1920x1080
 ```
 
-`slides/management/astro.config.mjs` reads this file with Vite's `loadEnv()` helper, pointed at the repository root, and passes the value to Astro's `server.port` option, which both `astro dev` and `astro preview` use. If `SLIDE_PORT` is missing or is not a valid port, the dev server and the build stop with an error. If the port is already in use, Astro tries the next free port and prints the one it chose.
+`slides/management/astro.config.mjs` reads this file with Vite's `loadEnv()` helper, pointed at the repository root.
+
+`SLIDE_PORT` is the port of the dev server and the preview server. The config passes it to Astro's `server.port` option, which both `astro dev` and `astro preview` use. If `SLIDE_PORT` is missing or is not a valid port, the dev server and the build stop with an error. If the port is already in use, Astro tries the next free port and prints the one it chose.
+
+`SLIDE_RESOLUTION` is the size of the slide canvas in pixels, written as `<width>x<height>`. It must have a 16 by 9 aspect ratio. If it is missing or invalid, the dev server and the build stop with an error.
 
 ## Run the dev server
 
@@ -71,7 +76,7 @@ Then open `localhost:{SLIDE_PORT}` in your browser. Editing a YAML file in `data
 
 ## Build and preview
 
-Build the static site. The output goes to `dist/management`, which git ignores.
+Build the static site. The output goes to `dist/management` at the root of the repository, which git ignores.
 
 ```bash
 bun run build

@@ -72,7 +72,7 @@ Bun does not run Astro itself. By default, `bun run` runs a package executable w
 
 ## Tailwind CSS
 
-**Role.** Tailwind CSS styles the pages with utility classes. Design tokens such as colors, fonts and spacing are CSS variables, so the pages and the future diagrams share one look. Every view is designed on a fixed canvas with a 16 by 9 aspect ratio that scales to fit the browser window, so the page never scrolls horizontally. Content that does not fit becomes several slides within its tab. Only the Gantt chart panel in the Schedule tab may scroll horizontally, inside its own panel.
+**Role.** Tailwind CSS styles the pages with utility classes. Design tokens such as colors, fonts and spacing are CSS variables, so the pages and the future diagrams share one look. Every view is designed on a fixed canvas with a 16 by 9 aspect ratio that scales to fit the browser window. The canvas size comes from `SLIDE_RESOLUTION` in the `.env` file at the root of the repository, and `astro.config.mjs` checks it. The scaling keeps the canvas whole, so the page never scrolls horizontally. Content that does not fit becomes several slides within its tab. Only the Gantt chart panel in the Schedule tab may scroll horizontally, inside its own panel.
 
 **Why.** Utility classes keep styles next to the markup they affect. CSS variables can be read by any renderer, including diagram libraries that do not use Tailwind. Astro adds Tailwind through its official Vite plugin (`astro add tailwind`).
 
@@ -97,8 +97,6 @@ Bun does not run Astro itself. By default, `bun run` runs a package executable w
 }
 ```
 
-If Biome fails on `.astro` templates, Prettier may format those files only. Biome keeps linting and formatting every other file.
-
 ## Commands
 
 Run every command from `slides/management`.
@@ -107,7 +105,7 @@ Run every command from `slides/management`.
 |---------|--------|
 | `bun install --frozen-lockfile` | Installs the packages exactly as recorded in `bun.lock` |
 | `bun run dev` | Starts the dev server on the port set by `SLIDE_PORT` |
-| `bun run build` | Builds the static site into `dist/` |
+| `bun run build` | Builds the static site into `dist/management` at the repository root |
 | `bun run preview` | Serves the built site, to check it before sharing |
 | `bun run validate` | Checks the data files against the validation rules (planned) |
 | `bun run check` | Runs type checking, Biome, the data validation and the tests (planned) |

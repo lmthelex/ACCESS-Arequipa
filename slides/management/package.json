@@ -11,6 +11,7 @@
 		"preview": "astro preview",
 		"validate": "bun scripts/validate.ts",
 		"check": "astro check && biome check . && bun run validate && bun test",
+		"check:layout": "astro build && bun scripts/checkLayout.ts",
 		"astro": "astro"
 	},
 	"dependencies": {
@@ -30,6 +31,7 @@
 		"@astrojs/check": "^0.9.12",
 		"@biomejs/biome": "2.6.10",
 		"@types/bun": "^1.4.5",
+		"playwright": "^1.65.2",
 		"typescript": "^6"
 	}
 }

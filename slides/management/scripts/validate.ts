@@ -61,7 +61,9 @@ const data: ManagementData = {
 	engineeringObjectives: await loadFile("engineeringObjectives", issues),
 	workPackages: await loadFile("workPackages", issues),
 };
-issues.push(...validateData(data));
+// The rules across files run only when every file loaded, since a file that
+// failed would make every reference to it look broken.
+if (issues.length === 0) issues.push(...validateData(data));
 
 if (issues.length > 0) {
 	console.error(issues.map(formatIssue).join("\n"));

@@ -61,7 +61,10 @@ const { tab, title, index, total } = Astro.props;
 		{title}
 	</h1>
 
-	<div class="absolute top-92 right-129 bottom-12 left-22 overflow-hidden">
+	<div
+		data-slide-content
+		class="absolute top-92 right-129 bottom-12 left-22 overflow-hidden"
+	>
 		<slot />
 	</div>
 

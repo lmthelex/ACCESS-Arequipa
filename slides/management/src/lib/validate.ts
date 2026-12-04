@@ -2,7 +2,7 @@
  * The validation rules of docs/slides/data_files.md, one check per rule.
  * Each check returns the issues it finds, and validateData runs them all.
  */
-import { parse } from "yaml";
+import { parse, YAMLParseError } from "yaml";
 import { isWorkingDay, parseDate } from "./dates";
 import {
 	dataFiles,
@@ -56,7 +56,23 @@ const idPatterns: Record<keyof ManagementData, RegExp> = {
  * top-level list of entries, each with an id, and no wrapper keys.
  */
 export function parseDataFile(file: string, text: string): RawEntry[] {
-	const parsed: unknown = parse(text);
+	let parsed: unknown;
+	try {
+		parsed = parse(text);
+	} catch (error) {
+		if (!(error instanceof YAMLParseError)) throw error;
+		const position = error.linePos?.[0];
+		throw new DataValidationError([
+			{
+				file,
+				entryId: noEntry,
+				rule: "syntax",
+				message: position
+					? `is not valid YAML at line ${position.line}, column ${position.col}`
+					: "is not valid YAML",
+			},
+		]);
+	}
 	if (!Array.isArray(parsed)) {
 		throw new DataValidationError([
 			{

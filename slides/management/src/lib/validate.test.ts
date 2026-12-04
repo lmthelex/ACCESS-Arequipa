@@ -193,6 +193,18 @@ describe("parseDataFile", () => {
 		);
 	});
 
+	test("reports a YAML syntax error with its position", () => {
+		try {
+			parseDataFile("x.yaml", '- id: A\n  statement: "A."- id: B\n');
+			throw new Error("parseDataFile accepted invalid YAML");
+		} catch (error) {
+			expect(error).toBeInstanceOf(DataValidationError);
+			if (!(error instanceof DataValidationError)) return;
+			expect(error.issues[0]?.rule).toBe("syntax");
+			expect(error.issues[0]?.message).toContain("line 2");
+		}
+	});
+
 	test("rejects an entry without an id", () => {
 		expect(() => parseDataFile("x.yaml", "- name: A\n")).toThrow(
 			DataValidationError,

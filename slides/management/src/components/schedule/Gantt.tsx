@@ -118,6 +118,7 @@ export default function Gantt({ rows, timeline }: Props) {
 		<div ref={root} className="relative h-full">
 			<div
 				ref={panel}
+				data-scroll-panel
 				className="overflow-x-auto overflow-y-hidden"
 				onScroll={(event) => setScrollLeft(event.currentTarget.scrollLeft)}
 			>

@@ -225,3 +225,103 @@ export function planWbs(deck: DeckData): WbsSlide[] {
 	}
 	return slides;
 }
+
+// Traceability
+
+/** Column widths of the traceability table, in PDF points. */
+export const traceColumns = {
+	id: 44,
+	confidence: 74,
+	workPackages: 150,
+	cellPaddingX: 4,
+};
+
+export type TraceRow = GroupBlock<QuestionView, ObjectiveView>;
+
+export interface TraceabilitySlide {
+	branch: Branch;
+	rows: TraceRow[];
+}
+
+/** The work packages cell of an objective, shared with the page. */
+export function workPackagesText(objective: ObjectiveView): string {
+	return objective.workPackages.length > 0
+		? objective.workPackages.map((workPackage) => workPackage.id).join(", ")
+		: "Gap, no work packages";
+}
+
+const traceCell = {
+	paddingY: 2 * 4,
+	statementWidth:
+		contentArea.width -
+		traceColumns.id -
+		traceColumns.confidence -
+		traceColumns.workPackages -
+		2 * traceColumns.cellPaddingX,
+	workPackagesWidth: traceColumns.workPackages - 2 * traceColumns.cellPaddingX,
+};
+
+/** The table heading row, the caption under the table and the table frame. */
+const traceTableChrome =
+	fontPt.label * 1.3 + traceCell.paddingY + fontPt.small * 1.3 + 4 + 2;
+
+function traceRowHeight(objective: ObjectiveView): number {
+	return (
+		Math.max(
+			15,
+			textHeight(objective.statement, fontPt.small, traceCell.statementWidth),
+			textHeight(
+				workPackagesText(objective),
+				fontPt.small,
+				traceCell.workPackagesWidth,
+			),
+		) +
+		traceCell.paddingY +
+		0.5
+	);
+}
+
+function traceQuestionHeight(question: QuestionView, continued: boolean) {
+	const text = continued
+		? `${question.id}, continued`
+		: `${question.id} ${question.statement}`;
+	return (
+		textHeight(
+			text,
+			fontPt.small,
+			contentArea.width - 2 * traceColumns.cellPaddingX,
+		) +
+		traceCell.paddingY +
+		0.5
+	);
+}
+
+/**
+ * One table per slide, research first, grouped under its research
+ * questions, then engineering. The links come from the objective field of
+ * each work package.
+ */
+export function planTraceability(deck: DeckData): TraceabilitySlide[] {
+	const capacity = () => contentArea.height - traceTableChrome;
+	const research = paginateGroups(
+		deck.researchQuestions.map((question) => ({
+			header: question,
+			children: question.objectives,
+		})),
+		traceQuestionHeight,
+		traceRowHeight,
+		capacity,
+	);
+	const engineering = paginate(
+		deck.engineeringObjectives,
+		traceRowHeight,
+		capacity,
+	);
+	return [
+		...research.map((rows) => ({ branch: "research" as const, rows })),
+		...engineering.map((objectives) => ({
+			branch: "engineering" as const,
+			rows: objectives.map((child) => ({ kind: "child" as const, child })),
+		})),
+	];
+}

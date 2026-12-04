@@ -1,9 +1,113 @@
 ---
 import Slide from "../components/deck/Slide.astro";
+import ConfidenceBadge from "../components/shared/ConfidenceBadge.astro";
 import DeckLayout from "../layouts/DeckLayout.astro";
+import { getDeckData } from "../lib/data";
+import {
+	planTraceability,
+	traceColumns,
+	workPackagesText,
+} from "../lib/slidePlans";
+
+const deck = await getDeckData();
+const slides = planTraceability(deck);
+const objectiveLabel = {
+	research: "Research objective",
+	engineering: "Engineering objective",
+};
+const cell = "border-b-(length:--line-thin) border-table px-4 py-4 align-top";
+const heading = "px-4 py-4 text-left text-label font-bold text-column-label";
 ---
 
 <DeckLayout tab="traceability">
-	<Slide tab="traceability" title="Traceability" index={1} total={2} />
-	<Slide tab="traceability" title="Traceability" index={2} total={2} />
+	{slides.map((slide, index) => (
+		<Slide
+			tab="traceability"
+			title="Traceability"
+			index={index + 1}
+			total={slides.length}
+		>
+			<table class="w-full table-fixed border-collapse border-(length:--line) border-table text-small leading-[1.3]">
+				<caption class="mt-4 caption-bottom text-left text-heading">
+					Each work package serves one objective, as its objective field states.
+					An objective without work packages is a gap.
+				</caption>
+				<colgroup>
+					<col style={`width: calc(${traceColumns.id} * var(--pt))`} />
+					<col />
+					<col style={`width: calc(${traceColumns.confidence} * var(--pt))`} />
+					<col
+						style={`width: calc(${traceColumns.workPackages} * var(--pt))`}
+					/>
+				</colgroup>
+				<thead class="border-b-(length:--line) border-table">
+					<tr>
+						<th scope="col" class={heading}>
+							ID
+						</th>
+						<th scope="col" class={heading}>
+							{objectiveLabel[slide.branch]}
+						</th>
+						<th scope="col" class={heading}>
+							Confidence
+						</th>
+						<th scope="col" class={heading}>
+							Work packages
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					{slide.rows.map((row) =>
+						row.kind === "header" ? (
+							<tr>
+								<th
+									scope="colgroup"
+									colspan="4"
+									class:list={[cell, "bg-rule/40 text-left font-normal"]}
+								>
+									<span class="font-bold text-row-label">{row.header.id}</span>{" "}
+									{row.continued ? "continued" : row.header.statement}
+								</th>
+							</tr>
+						) : (
+							<tr
+								class:list={[
+									row.child.workPackages.length === 0 && "text-confidence-low",
+								]}
+							>
+								<th
+									scope="row"
+									class:list={[cell, "text-left font-bold text-row-label"]}
+								>
+									{row.child.id}
+								</th>
+								<td class={cell}>{row.child.statement}</td>
+								<td class={cell}>
+									<ConfidenceBadge color={row.child.color} />
+								</td>
+								<td
+									class:list={[
+										cell,
+										row.child.workPackages.length === 0 && "font-bold",
+									]}
+								>
+									{row.child.workPackages.length > 0
+										? row.child.workPackages.map((workPackage, position) => (
+												<>
+													<span class="whitespace-nowrap">
+														{workPackage.id}
+														{position < row.child.workPackages.length - 1 &&
+															","}
+													</span>{" "}
+												</>
+											))
+										: workPackagesText(row.child)}
+								</td>
+							</tr>
+						),
+					)}
+				</tbody>
+			</table>
+		</Slide>
+	))}
 </DeckLayout>

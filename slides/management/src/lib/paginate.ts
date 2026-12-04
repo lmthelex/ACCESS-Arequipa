@@ -94,3 +94,67 @@ export function paginate<Item>(
 	if (page.length > 0) pages.push(page);
 	return pages;
 }
+
+export interface Group<Header, Child> {
+	header: Header;
+	children: readonly Child[];
+}
+
+export type GroupBlock<Header, Child> =
+	| { kind: "header"; header: Header; continued: boolean }
+	| { kind: "child"; child: Child };
+
+/**
+ * Lays out groups, each a header followed by its children. A header never
+ * stays alone at the bottom of a page, and when the children of a group
+ * continue on a new page, the header is repeated there as continued.
+ * startsNewPage forces a group onto a new page.
+ */
+export function paginateGroups<Header, Child>(
+	groups: readonly Group<Header, Child>[],
+	headerHeight: (header: Header, continued: boolean) => number,
+	childHeight: (child: Child) => number,
+	capacityOf: (page: number) => number,
+	startsNewPage: (
+		group: Group<Header, Child>,
+		previous: Group<Header, Child>,
+	) => boolean = () => false,
+): GroupBlock<Header, Child>[][] {
+	const pages: GroupBlock<Header, Child>[][] = [];
+	let page: GroupBlock<Header, Child>[] = [];
+	let used = 0;
+	const newPage = () => {
+		pages.push(page);
+		page = [];
+		used = 0;
+	};
+
+	groups.forEach((group, index) => {
+		const previous = groups[index - 1];
+		const first = group.children[0];
+		const need =
+			headerHeight(group.header, false) +
+			(first === undefined ? 0 : childHeight(first));
+		const forced = previous !== undefined && startsNewPage(group, previous);
+		if (page.length > 0 && (forced || used + need > capacityOf(pages.length))) {
+			newPage();
+		}
+		page.push({ kind: "header", header: group.header, continued: false });
+		used += headerHeight(group.header, false);
+
+		for (const child of group.children) {
+			if (
+				page.length > 0 &&
+				used + childHeight(child) > capacityOf(pages.length)
+			) {
+				newPage();
+				page.push({ kind: "header", header: group.header, continued: true });
+				used += headerHeight(group.header, true);
+			}
+			page.push({ kind: "child", child });
+			used += childHeight(child);
+		}
+	});
+	if (page.length > 0) pages.push(page);
+	return pages;
+}

@@ -37,6 +37,8 @@ if (!resolution || slideWidth <= 0 || slideWidth * 9 !== slideHeight * 16) {
 export default defineConfig({
 	outDir: fileURLToPath(new URL("../../dist/management", import.meta.url)),
 	server: { port },
+	// The dev toolbar would cover the bottom of the slides.
+	devToolbar: { enabled: false },
 	integrations: [react()],
 	vite: {
 		plugins: [tailwindcss()],

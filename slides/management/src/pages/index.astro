@@ -35,27 +35,27 @@ const go = deck.generalObjective;
 						<ColumnHeading branch="research" label="Research" />
 						<div class="flex flex-col gap-4">
 							{slide.research.map((block) =>
-								block.kind === "question" ? (
+								block.kind === "header" ? (
 									<ItemCard
 										variant="frame"
-										id={block.question.id}
+										id={block.header.id}
 										parentLabel={
 											block.continued
-												? `Serves ${block.question.parent.id}, continued`
-												: `Serves ${block.question.parent.id}`
+												? `Serves ${block.header.parent.id}, continued`
+												: `Serves ${block.header.parent.id}`
 										}
 										statement={
-											block.continued ? undefined : block.question.statement
+											block.continued ? undefined : block.header.statement
 										}
 									/>
 								) : (
 									<div class="ml-10">
 										<ItemCard
-											id={block.objective.id}
-											parentLabel={`Answers ${block.objective.parent.id}`}
-											color={block.objective.color}
+											id={block.child.id}
+											parentLabel={`Answers ${block.child.parent.id}`}
+											color={block.child.color}
 											size="small"
-											statement={block.objective.statement}
+											statement={block.child.statement}
 										/>
 									</div>
 								),

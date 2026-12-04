@@ -2,8 +2,21 @@
  * Decides which content goes on which slide of each tab. The heights here
  * mirror the markup of the components, in PDF points.
  */
-import type { DeckData, ObjectiveView, QuestionView } from "./data";
-import { contentArea, fontPt, paginate, textHeight } from "./paginate";
+import type {
+	Branch,
+	DeckData,
+	ObjectiveView,
+	QuestionView,
+	WorkPackageView,
+} from "./data";
+import {
+	contentArea,
+	fontPt,
+	type GroupBlock,
+	paginate,
+	paginateGroups,
+	textHeight,
+} from "./paginate";
 
 /** Shared measures of the components, in PDF points. */
 const measure = {
@@ -15,91 +28,62 @@ const measure = {
 	cardGap: 4,
 	cardPaddingX: 6 + 1,
 	nestedIndent: 10,
+	/** Work package card: borders, vertical padding, header row and gaps between its lines. */
+	packageChrome: 2 + 8 + 15 + 3 * 2,
+	packageBorder: 3,
 };
 
 const columnWidth = (contentArea.width - measure.columnGap) / 2;
 const cardTextWidth = columnWidth - 2 * measure.cardPaddingX;
+const packageTextWidth =
+	columnWidth -
+	measure.nestedIndent -
+	measure.packageBorder -
+	2 * measure.cardPaddingX;
 
 function cardHeight(text: string, size: number, width: number): number {
 	return measure.cardChrome + textHeight(text, size, width) + measure.cardGap;
 }
 
-export type GeneralitiesBlock =
-	| { kind: "question"; question: QuestionView; continued: boolean }
-	| { kind: "objective"; objective: ObjectiveView };
+/** A continued header shows only its ID, since its statement is on the slide before. */
+const compactCardHeight = measure.cardChrome - 2 + measure.cardGap;
+
+/** The dependency line of a work package card, shared with WorkPackageCard.astro. */
+export function dependenciesText(workPackage: WorkPackageView): string {
+	return workPackage.depends_on.length > 0
+		? `Depends on ${workPackage.depends_on.join(", ")}`
+		: "No dependencies";
+}
+
+/** The deliverable line, with the bold "Deliverable" label in front. */
+export function deliverableText(workPackage: WorkPackageView): string {
+	return `Deliverable ${workPackage.deliverable}`;
+}
+
+function packageHeight(workPackage: WorkPackageView): number {
+	const lines = [
+		workPackage.package,
+		deliverableText(workPackage),
+		dependenciesText(workPackage),
+	];
+	return (
+		measure.packageChrome +
+		lines.reduce(
+			(sum, line) => sum + textHeight(line, fontPt.small, packageTextWidth),
+			0,
+		) +
+		measure.cardGap
+	);
+}
+
+// Generalities
+
+export type GeneralitiesBlock = GroupBlock<QuestionView, ObjectiveView>;
 
 export interface GeneralitiesSlide {
 	showGeneralObjective: boolean;
 	research: GeneralitiesBlock[];
 	engineering: ObjectiveView[];
-}
-
-function blockHeight(block: GeneralitiesBlock): number {
-	if (block.kind === "question") {
-		// A continued question shows only its ID, since its statement is on the slide before.
-		if (block.continued) return measure.cardChrome - 2 + measure.cardGap;
-		return cardHeight(block.question.statement, fontPt.body, cardTextWidth);
-	}
-	return cardHeight(
-		block.objective.statement,
-		fontPt.small,
-		cardTextWidth - measure.nestedIndent,
-	);
-}
-
-/**
- * Lays out research questions with their objectives. When a question's
- * objectives continue on a new slide, the question is repeated there, so
- * every objective keeps its parent in view.
- */
-function paginateResearch(
-	questions: QuestionView[],
-	capacityOf: (page: number) => number,
-): GeneralitiesBlock[][] {
-	const pages: GeneralitiesBlock[][] = [];
-	let page: GeneralitiesBlock[] = [];
-	let used = 0;
-	const startPage = () => {
-		pages.push(page);
-		page = [];
-		used = 0;
-	};
-
-	for (const question of questions) {
-		const header: GeneralitiesBlock = {
-			kind: "question",
-			question,
-			continued: false,
-		};
-		const first = question.objectives[0];
-		// A question never stays alone at the bottom of a slide.
-		const headerNeed =
-			blockHeight(header) +
-			(first ? blockHeight({ kind: "objective", objective: first }) : 0);
-		if (page.length > 0 && used + headerNeed > capacityOf(pages.length)) {
-			startPage();
-		}
-		page.push(header);
-		used += blockHeight(header);
-
-		for (const objective of question.objectives) {
-			const block: GeneralitiesBlock = { kind: "objective", objective };
-			if (used + blockHeight(block) > capacityOf(pages.length)) {
-				startPage();
-				const continued: GeneralitiesBlock = {
-					kind: "question",
-					question,
-					continued: true,
-				};
-				page.push(continued);
-				used += blockHeight(continued);
-			}
-			page.push(block);
-			used += blockHeight(block);
-		}
-	}
-	if (page.length > 0) pages.push(page);
-	return pages;
 }
 
 export function generalObjectiveHeight(deck: DeckData): number {
@@ -117,7 +101,23 @@ export function planGeneralities(deck: DeckData): GeneralitiesSlide[] {
 	const capacityOf = (page: number) =>
 		contentArea.height - measure.columnHeading - (page === 0 ? goHeight : 0);
 
-	const research = paginateResearch(deck.researchQuestions, capacityOf);
+	const research = paginateGroups(
+		deck.researchQuestions.map((question) => ({
+			header: question,
+			children: question.objectives,
+		})),
+		(question, continued) =>
+			continued
+				? compactCardHeight
+				: cardHeight(question.statement, fontPt.body, cardTextWidth),
+		(objective) =>
+			cardHeight(
+				objective.statement,
+				fontPt.small,
+				cardTextWidth - measure.nestedIndent,
+			),
+		capacityOf,
+	);
 	const engineering = paginate(
 		deck.engineeringObjectives,
 		(objective) => cardHeight(objective.statement, fontPt.body, cardTextWidth),
@@ -130,4 +130,98 @@ export function planGeneralities(deck: DeckData): GeneralitiesSlide[] {
 		research: research[index] ?? [],
 		engineering: engineering[index] ?? [],
 	}));
+}
+
+// WBS
+
+export type WbsBlock = GroupBlock<ObjectiveView, WorkPackageView>;
+
+export interface WbsSlide {
+	branch: Branch;
+	/** The research question of a research slide, named in the heading. */
+	question: QuestionView | undefined;
+	/** Whether the slide opens its question, which then shows in full above the columns. */
+	opensQuestion: boolean;
+	columns: [WbsBlock[], WbsBlock[]];
+}
+
+function objectiveGroups(objectives: readonly ObjectiveView[]) {
+	return objectives.map((objective) => ({
+		header: objective,
+		children: objective.workPackages,
+	}));
+}
+
+function objectiveHeaderHeight(
+	objective: ObjectiveView,
+	continued: boolean,
+): number {
+	return continued
+		? compactCardHeight
+		: cardHeight(objective.statement, fontPt.small, cardTextWidth);
+}
+
+/** Fills columns one after another, two to a slide. */
+function wbsColumns(
+	objectives: readonly ObjectiveView[],
+	capacityOfSlide: (slide: number) => number,
+): [WbsBlock[], WbsBlock[]][] {
+	const columns = paginateGroups(
+		objectiveGroups(objectives),
+		objectiveHeaderHeight,
+		packageHeight,
+		(column) => capacityOfSlide(Math.floor(column / 2)),
+	);
+	const slides: [WbsBlock[], WbsBlock[]][] = [];
+	for (let index = 0; index < columns.length; index += 2) {
+		slides.push([columns[index] ?? [], columns[index + 1] ?? []]);
+	}
+	return slides;
+}
+
+function questionHeight(question: QuestionView): number {
+	return (
+		cardHeight(
+			question.statement,
+			fontPt.body,
+			contentArea.width - 2 * measure.cardPaddingX,
+		) + 6
+	);
+}
+
+/**
+ * Each slide shows one branch across both columns. Research starts a new
+ * slide at each research question, shown in full on its first slide, and engineering
+ * follows in its own slides.
+ */
+export function planWbs(deck: DeckData): WbsSlide[] {
+	const available = contentArea.height - measure.columnHeading;
+	const slides: WbsSlide[] = [];
+
+	for (const question of deck.researchQuestions) {
+		const pages = wbsColumns(
+			question.objectives,
+			(slide) => available - (slide === 0 ? questionHeight(question) : 0),
+		);
+		pages.forEach((columns, index) => {
+			slides.push({
+				branch: "research",
+				question,
+				opensQuestion: index === 0,
+				columns,
+			});
+		});
+	}
+	for (const columns of wbsColumns(
+		deck.engineeringObjectives,
+		() => available,
+	)) {
+		slides.push({
+			branch: "engineering",
+			question: undefined,
+			opensQuestion: false,
+			columns,
+		});
+	}
+	return slides;
 }

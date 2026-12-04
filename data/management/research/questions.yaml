@@ -1,7 +1,6 @@
-questions:
-  - id: RQ1
-    statement: "How accurately can the spatio-temporal trajectories of Arequipa's buses be reconstructed from the available GPS data?"
-  - id: RQ2
-    statement: "What data and model configurations are needed to reproduce the observed fuel consumption of Arequipa's diesel buses?  What is its accuracy compared to real-world measurements?"
-  - id: RQ3
-    statement: "What data and model configurations are needed to estimate the energy consumption of electric buses on Arequipa's routes? What is the level of uncertainty in these estimates?"
+- id: RQ1
+  statement: "How accurately can the spatio-temporal trajectories of Arequipa's buses be reconstructed from the available GPS data?"
+- id: RQ2
+  statement: "What data and model configurations are needed to reproduce the observed fuel consumption of Arequipa's diesel buses?  What is its accuracy compared to real-world measurements?"
+- id: RQ3
+  statement: "What data and model configurations are needed to estimate the energy consumption of electric buses on Arequipa's routes? What is the level of uncertainty in these estimates?"

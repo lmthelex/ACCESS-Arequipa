@@ -40,5 +40,10 @@ export default defineConfig({
 	integrations: [react()],
 	vite: {
 		plugins: [tailwindcss()],
+		// The canvas size reaches the code only through src/lib/canvas.ts.
+		define: {
+			"import.meta.env.SLIDE_WIDTH": JSON.stringify(slideWidth),
+			"import.meta.env.SLIDE_HEIGHT": JSON.stringify(slideHeight),
+		},
 	},
 });

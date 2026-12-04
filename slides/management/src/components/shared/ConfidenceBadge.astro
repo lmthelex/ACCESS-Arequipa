@@ -1,0 +1,35 @@
+---
+import type { Confidence } from "../../lib/data";
+
+interface Props {
+	color: Confidence;
+}
+
+const { color } = Astro.props;
+
+/** The text label keeps the badge readable without relying on color, as data_files.md defines it. */
+const levels = {
+	green: {
+		label: "High",
+		dot: "bg-confidence-high",
+		text: "text-confidence-high",
+	},
+	yellow: { label: "Medium", dot: "bg-confidence-medium", text: "text-ink" },
+	red: { label: "Low", dot: "bg-confidence-low", text: "text-confidence-low" },
+} as const;
+const level = levels[color];
+---
+
+<span
+	class:list={[
+		"inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-(--color-rule) bg-page px-2 py-0.5 text-small font-semibold leading-none",
+		level.text,
+	]}
+	title={`${level.label} confidence`}
+>
+	<span
+		class:list={["size-2 rounded-full", level.dot]}
+		aria-hidden="true"
+	></span>
+	{level.label}
+</span>

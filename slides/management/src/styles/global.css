@@ -19,14 +19,14 @@
 	--color-band: #f1613c; /* page 3 to 15, right band (raster background) */
 	--color-brand: #f04f26; /* page 2 and 16, title band fill */
 	--color-brand-soft: #f7a793; /* page 2, light band shape */
-	--color-title: #f0917b; /* page 3 to 10, section titles */
+	--color-section: #f0917b; /* page 3 to 10, section titles */
 	--color-heading: #828282; /* page 3 to 11, header title and column headings */
 	--color-rule: #d4d4d4; /* page 3 to 15, header rule and separator */
 	--color-ink: #000000; /* page 3 to 15, body text */
 	--color-ink-soft: #333333; /* page 3 to 10, small text */
 	--color-table: #9c6a6a; /* page 3, 9, 10, 11 and 15, table borders */
-	--color-label: #b53315; /* page 3 and 11, row labels */
-	--color-label-alt: #c00000; /* page 3 and 11, column labels */
+	--color-row-label: #b53315; /* page 3 and 11, row labels */
+	--color-column-label: #c00000; /* page 3 and 11, column labels */
 	--color-box: #824f8c; /* page 5 to 8, rounded box outlines */
 	--color-accent: #f56600; /* page 5 and 13, accent strokes */
 

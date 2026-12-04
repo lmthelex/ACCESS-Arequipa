@@ -1,16 +1,9 @@
 ---
+import Slide from "../components/deck/Slide.astro";
+import DeckLayout from "../layouts/DeckLayout.astro";
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-		<link rel="icon" href="/favicon.ico">
-		<meta name="viewport" content="width=device-width">
-		<meta name="generator" content={Astro.generator}>
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<DeckLayout tab="generalities">
+	<Slide tab="generalities" title="Generalities" index={1} total={2} />
+	<Slide tab="generalities" title="Generalities" index={2} total={2} />
+</DeckLayout>

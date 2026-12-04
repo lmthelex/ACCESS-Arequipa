@@ -1,0 +1,73 @@
+---
+/*
+ * One slide on the fixed canvas, modelled on the content pages of the ACCESS
+ * PDF (page 3 to 15). Positions use the spacing scale, where one unit is one
+ * PDF point, so left-18 sits 18 pt from the left edge as in the PDF.
+ */
+import type { TabId } from "../../lib/tabs";
+import TabNav from "./TabNav.astro";
+
+interface Props {
+	tab: TabId;
+	title: string;
+	/** Position of the slide in its tab, counted from 1. */
+	index: number;
+	total: number;
+}
+
+const { tab, title, index, total } = Astro.props;
+---
+
+<section
+	data-slide
+	hidden={index !== 1}
+	aria-label={`${title}, slide ${index} of ${total}`}
+	class="absolute inset-0 overflow-hidden bg-page"
+>
+	<div aria-hidden="true" class="absolute inset-y-0 right-0 left-601 bg-band">
+		<div
+			class="absolute right-0 bottom-0 h-3/5 w-full rounded-tl-full bg-brand"
+		></div>
+	</div>
+
+	<header>
+		<div
+			class="absolute top-6 left-18 flex h-34 w-22 items-center justify-center border border-dashed border-heading text-small leading-none font-bold text-heading [writing-mode:vertical-rl]"
+			title="Placeholder for the ACCESS logo"
+		>
+			Logo
+		</div>
+		<div
+			aria-hidden="true"
+			class="absolute top-0 left-49 h-42 w-2.25 bg-rule"
+		></div>
+		<p
+			class="absolute top-11 left-60 m-0 text-header leading-tight font-bold text-heading"
+		>
+			ACCESS Arequipa
+		</p>
+		<div class="absolute top-14 right-129">
+			<TabNav active={tab} />
+		</div>
+		<div
+			aria-hidden="true"
+			class="absolute top-48 right-15 left-18 h-2.25 bg-rule"
+		></div>
+	</header>
+
+	<h1
+		class="absolute top-62 right-129 left-22 m-0 font-display text-title leading-tight font-black text-section"
+	>
+		{title}
+	</h1>
+
+	<div class="absolute top-92 right-129 bottom-12 left-22 overflow-hidden">
+		<slot />
+	</div>
+
+	<p
+		class="absolute right-0 bottom-10 m-0 w-119 text-center text-label font-bold text-page"
+	>
+		{index} / {total}
+	</p>
+</section>

@@ -1,1 +1,101 @@
 @import "tailwindcss";
+@import "@fontsource-variable/nunito-sans";
+@import "@fontsource-variable/inter";
+
+/*
+ * Design tokens taken from "ACCESS Pilotos Lima_Arequipa_V3.pdf".
+ * The PDF page is 720 by 540 pt. Every size is written in PDF points and
+ * converted with --pt, which is one PDF point on the canvas
+ * (canvas width divided by the 720 pt page width). The canvas width comes
+ * from src/lib/canvas.ts through DeckLayout.astro.
+ */
+:root {
+	--pt: calc(var(--canvas-width) / 720);
+}
+
+@theme {
+	/* Colors */
+	--color-page: #ffffff; /* page 3 to 15, content background */
+	--color-band: #f1613c; /* page 3 to 15, right band (raster background) */
+	--color-brand: #f04f26; /* page 2 and 16, title band fill */
+	--color-brand-soft: #f7a793; /* page 2, light band shape */
+	--color-title: #f0917b; /* page 3 to 10, section titles */
+	--color-heading: #828282; /* page 3 to 11, header title and column headings */
+	--color-rule: #d4d4d4; /* page 3 to 15, header rule and separator */
+	--color-ink: #000000; /* page 3 to 15, body text */
+	--color-ink-soft: #333333; /* page 3 to 10, small text */
+	--color-table: #9c6a6a; /* page 3, 9, 10, 11 and 15, table borders */
+	--color-label: #b53315; /* page 3 and 11, row labels */
+	--color-label-alt: #c00000; /* page 3 and 11, column labels */
+	--color-box: #824f8c; /* page 5 to 8, rounded box outlines */
+	--color-accent: #f56600; /* page 5 and 13, accent strokes */
+
+	/* Branches of the work breakdown */
+	--color-research: #f04f26; /* page 2 and 16, brand orange */
+	--color-engineering: #824f8c; /* page 5 to 8, box purple */
+
+	/* Confidence, always shown together with a text label */
+	--color-confidence-high: #179947; /* page 16, green */
+	--color-confidence-medium: #f5a700; /* page 8, amber stroke */
+	--color-confidence-low: #c00000; /* page 3, red label */
+
+	/* Fonts. Avenir Next LT Pro and Aptos are proprietary, so free alternatives are used. */
+	--font-sans:
+		"Nunito Sans Variable", sans-serif; /* page 3 to 15, replaces Avenir Next LT Pro */
+	--font-display:
+		"Inter Variable", sans-serif; /* page 3 to 10, replaces Aptos Black */
+
+	/* Font sizes */
+	--text-title: calc(20.3 * var(--pt)); /* page 3 to 10, section title */
+	--text-header: calc(18 * var(--pt)); /* page 4 to 11, header title */
+	--text-subtitle: calc(14.3 * var(--pt)); /* page 5 and 13, column headings */
+	--text-label: calc(12 * var(--pt)); /* page 3 and 11, table labels */
+	--text-body: calc(
+		11.3 *
+		var(--pt)
+	); /* page 3, 6, 8, 9, 11 and 15, body text */
+	--text-small: calc(
+		9.8 *
+		var(--pt)
+	); /* page 8 and 10, table text, the smallest size used */
+
+	/* Spacing unit, so p-6 is 6 PDF points */
+	--spacing: var(--pt);
+
+	/* Corner radius */
+	--radius-box: calc(10.6 * var(--pt)); /* page 5, rounded boxes */
+}
+
+@layer base {
+	:root {
+		/* Slide frame geometry, page 3 */
+		--header-height: calc(48 * var(--pt)); /* header rule position */
+		--header-rule: calc(2.25 * var(--pt)); /* header rule and separator width */
+		--logo-left: calc(18 * var(--pt)); /* logo position */
+		--logo-width: calc(22 * var(--pt));
+		--logo-height: calc(34 * var(--pt));
+		--separator-left: calc(
+			49 *
+			var(--pt)
+		); /* vertical separator next to the logo */
+		--header-text-left: calc(60 * var(--pt)); /* header title position */
+		--rule-right: calc(15 * var(--pt)); /* the rule ends at 705 pt */
+		--band-left: calc(601 * var(--pt)); /* the right band starts at 601 pt */
+		--margin-left: calc(22 * var(--pt)); /* content and title left margin */
+		--title-top: calc(71 * var(--pt)); /* section title position */
+		--content-gap: calc(
+			10 *
+			var(--pt)
+		); /* gap between content and band, page 3 */
+		--line-thin: calc(0.5 * var(--pt)); /* page 9, table rows */
+		--line: calc(1 * var(--pt)); /* page 3 and 5, table frame and boxes */
+	}
+
+	html,
+	body {
+		margin: 0;
+		background: var(--color-band);
+		font-family: var(--font-sans);
+		color: var(--color-ink);
+	}
+}

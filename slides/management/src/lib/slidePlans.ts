@@ -2,6 +2,8 @@
  * Decides which content goes on which slide of each tab. The heights here
  * mirror the markup of the components, in PDF points.
  */
+
+import { confidenceLabels } from "./confidence";
 import type {
 	Branch,
 	DeckData,
@@ -9,6 +11,8 @@ import type {
 	QuestionView,
 	WorkPackageView,
 } from "./data";
+import type { GanttRow } from "./gantt";
+import { ganttMeasure } from "./gantt";
 import {
 	contentArea,
 	fontPt,
@@ -74,6 +78,16 @@ function packageHeight(workPackage: WorkPackageView): number {
 		) +
 		measure.cardGap
 	);
+}
+
+/** Names the parent of an objective, such as "Answers RQ1" or "Serves GO". */
+export function objectiveParentLabel(
+	objective: ObjectiveView,
+	continued = false,
+): string {
+	const verb = objective.branch === "research" ? "Answers" : "Serves";
+	const label = `${verb} ${objective.parent.id}`;
+	return continued ? `${label}, continued` : label;
 }
 
 // Generalities
@@ -324,4 +338,66 @@ export function planTraceability(deck: DeckData): TraceabilitySlide[] {
 			rows: objectives.map((child) => ({ kind: "child" as const, child })),
 		})),
 	];
+}
+
+// Schedule
+
+/**
+ * Rows of the Gantt chart, grouped by objective, research first. Every
+ * slide keeps the same time axis, so only the rows are split, and
+ * engineering starts on a slide of its own.
+ */
+export function planSchedule(deck: DeckData): WbsBlock[][] {
+	const capacity = () =>
+		contentArea.height -
+		ganttMeasure.axisHeight -
+		ganttMeasure.scrollbar -
+		(fontPt.small * 1.3 + 6);
+	return paginateGroups(
+		[
+			...objectiveGroups(deck.researchObjectives),
+			...objectiveGroups(deck.engineeringObjectives),
+		],
+		() => ganttMeasure.rowHeight,
+		() => ganttMeasure.rowHeight,
+		capacity,
+		(group, previous) => group.header.branch !== previous.header.branch,
+	);
+}
+
+/** The rows of one schedule slide, as plain data for the Gantt island. */
+export function toGanttRows(blocks: readonly WbsBlock[]): GanttRow[] {
+	return blocks.map((block) => {
+		if (block.kind === "header") {
+			const packages = block.header.workPackages;
+			return {
+				kind: "objective",
+				id: block.header.id,
+				branch: block.header.branch,
+				startDay:
+					packages.length > 0
+						? Math.min(...packages.map((entry) => entry.startDay))
+						: undefined,
+				endDay:
+					packages.length > 0
+						? Math.max(...packages.map((entry) => entry.endDay))
+						: undefined,
+			};
+		}
+		const workPackage = block.child;
+		return {
+			kind: "package",
+			id: workPackage.id,
+			branch: workPackage.branch,
+			startDay: workPackage.startDay,
+			endDay: workPackage.endDay,
+			startLabel: workPackage.startLabel,
+			endLabel: workPackage.endLabel,
+			workingDays: workPackage.workingDays,
+			package: workPackage.package,
+			confidence: confidenceLabels[workPackage.color],
+			depends_on: workPackage.depends_on,
+			dependencies: dependenciesText(workPackage),
+		};
+	});
 }

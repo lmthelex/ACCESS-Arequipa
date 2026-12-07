@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import { canvasHeight, canvasWidth } from "../lib/canvas";
-import { neighbours, type TabId, tabs } from "../lib/tabs";
+import { neighbours, type TabId, tabs, withBase } from "../lib/tabs";
 
 interface Props {
 	tab: TabId;
@@ -20,7 +20,7 @@ const { previous, next } = neighbours(tab);
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+		<link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")}>
 		<title>{`${label}, ACCESS Arequipa management`}</title>
 	</head>
 	<body class="fixed inset-0 overflow-hidden bg-band">

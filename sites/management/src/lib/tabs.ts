@@ -8,9 +8,14 @@ export const tabs = [
 
 export type TabId = (typeof tabs)[number]["id"];
 
+/** A path of the site, under its base path, which is not / on GitHub Pages. */
+export function withBase(path: string): string {
+	return `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}${path}`;
+}
+
 /** The URL of a tab, under the base path of the site. */
 export function tabHref(path: string): string {
-	return `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}${path}`;
+	return withBase(path);
 }
 
 /** The tabs before and after the given one, for continuous navigation. */

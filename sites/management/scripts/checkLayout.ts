@@ -13,6 +13,7 @@ import { mkdir } from "node:fs/promises";
 import { join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { loadEnv } from "vite";
 import { tabs } from "../src/lib/tabs";
 
 const distFolder = fileURLToPath(
@@ -21,6 +22,13 @@ const distFolder = fileURLToPath(
 const screenshotFolder = fileURLToPath(
 	new URL("../../../dist/layout/", import.meta.url),
 );
+// The base path of the build, read like astro.config.mjs reads it.
+const sitePath =
+	loadEnv(
+		"production",
+		fileURLToPath(new URL("../../../", import.meta.url)),
+		"",
+	).SITE_BASE || "/";
 const viewports = [
 	{ width: 1920, height: 1080 },
 	{ width: 1366, height: 768 },
@@ -31,7 +39,13 @@ const viewports = [
 const server = Bun.serve({
 	port: 0,
 	async fetch(request) {
-		const path = normalize(decodeURIComponent(new URL(request.url).pathname));
+		const url = new URL(request.url).pathname;
+		if (!url.startsWith(sitePath)) {
+			return new Response("Not found", { status: 404 });
+		}
+		const path = normalize(
+			decodeURIComponent(`/${url.slice(sitePath.length)}`),
+		);
 		const candidates = path.endsWith("/")
 			? [join(distFolder, path, "index.html")]
 			: [join(distFolder, path), join(distFolder, path, "index.html")];
@@ -127,7 +141,7 @@ function findProblems(): string[] {
 }
 
 const browser = await chromium.launch();
-const base = `http://localhost:${server.port}/`;
+const base = `http://localhost:${server.port}${sitePath}`;
 let failures = 0;
 let slideCount = 0;
 

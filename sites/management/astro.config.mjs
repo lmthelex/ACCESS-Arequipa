@@ -33,8 +33,18 @@ if (!resolution || slideWidth <= 0 || slideWidth * 9 !== slideHeight * 16) {
 	);
 }
 
+// The path the site is served under. It is / everywhere except on GitHub Pages,
+// where the deploy workflow sets it to the repository path, such as /ACCESS-Arequipa/.
+const base = env.SITE_BASE || "/";
+if (!base.startsWith("/") || !base.endsWith("/")) {
+	throw new Error(
+		"SITE_BASE must start and end with /, such as /ACCESS-Arequipa/.",
+	);
+}
+
 // https://astro.build/config
 export default defineConfig({
+	base,
 	outDir: fileURLToPath(new URL("../../dist/management", import.meta.url)),
 	server: { port },
 	// The dev toolbar would cover the bottom of the slides.

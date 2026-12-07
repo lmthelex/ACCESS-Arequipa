@@ -1,8 +1,12 @@
 # Installation of the slides sites
 
-This guide explains how to install the tools for the management slides site, run the site on your machine, and check the data. A Linux environment is expected.
+This guide explains how to install the tools for the management slides site and set its environment variables. The commands to run, build and test the site are in [tech_stack.md](tech_stack.md#commands).
 
-## Install Bun
+## Installation of dependencies on Linux
+
+Here are the commands to install all the dependencies to run the site. A Linux environment is expected.
+
+### Install Bun
 
 Run the official install script.
 
@@ -18,7 +22,7 @@ Check that Bun runs.
 bun --version
 ```
 
-## Install Node
+### Install Node
 
 Install Node 24, the LTS line named Krypton. On Arch Linux it comes in the package `nodejs-lts-krypton`.
 
@@ -27,7 +31,16 @@ sudo pacman -S nodejs-lts-krypton
 node --version
 ```
 
-## Install the packages
+### Install uv
+
+uv runs the commands of the site from the root of the repository. Run the official install script.
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv --version
+```
+
+### Install the packages
 
 Run every command in this guide from `slides/management`. Install the packages with the frozen lockfile flag.
 
@@ -42,6 +55,26 @@ To add a package on purpose, use `bun add`. It updates both `package.json` and `
 ```bash
 bun add <package>
 ```
+
+## Installation of dependencies on Windows
+
+The steps match the Linux ones. They are a guide, and they have not been tested on a Windows machine.
+
+1. Install Bun with the official script, from PowerShell.
+
+   ```powershell
+   powershell -c "irm bun.sh/install.ps1 | iex"
+   ```
+
+2. Install Node 24 with the installer for the Krypton line from the [Node.js download page](https://nodejs.org/en/download). The newest LTS line may be a later one, and the site only accepts Node 24.
+3. Install uv with the official script, from PowerShell.
+
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+4. Open a new terminal, so the new `PATH` takes effect, and install the packages as in [Install the packages](#install-the-packages).
+5. Create the `.env` file as the next section explains, with `copy .env.example .env` instead of `cp`.
 
 ## Set the environment variables
 
@@ -63,41 +96,3 @@ SLIDE_RESOLUTION=1920x1080
 `SLIDE_PORT` is the port of the dev server and the preview server. The config passes it to Astro's `server.port` option, which both `astro dev` and `astro preview` use. If `SLIDE_PORT` is missing or is not a valid port, the dev server and the build stop with an error. If the port is already in use, Astro tries the next free port and prints the one it chose.
 
 `SLIDE_RESOLUTION` is the size of the slide canvas in pixels, written as `<width>x<height>`. It must have a 16 by 9 aspect ratio. If it is missing or invalid, the dev server and the build stop with an error.
-
-## Run the dev server
-
-Start the dev server.
-
-```bash
-bun run dev
-```
-
-Then open `localhost:{SLIDE_PORT}` in your browser. Editing a YAML file in `data/management` reloads the page, so the slides always show the current data. A change to a Zod schema in `src/lib/schemas.ts` needs a restart of the dev server.
-
-## Build and preview
-
-Build the static site. The output goes to `dist/management` at the root of the repository, which git ignores.
-
-```bash
-bun run build
-```
-
-Serve the built site to check it before sharing.
-
-```bash
-bun run preview
-```
-
-## Check the data and the code
-
-Run the data validation after you edit any YAML file in `data/management`. It runs `scripts/validate.ts`, which applies the rules in [data_files.md](data_files.md#validation-rules).
-
-```bash
-bun run validate
-```
-
-Run the full check before every commit. It runs type checking (`astro check`), Biome, the data validation and the tests (`bun test`). It must pass before you commit.
-
-```bash
-bun run check
-```

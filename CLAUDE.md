@@ -2,7 +2,7 @@
 
 ## Slides dev server
 
-Start the dev server of a slides site in background mode, from its folder (for example `slides/management`).
+Start the dev server of a site in background mode, from its folder (for example `sites/management`).
 
 ```bash
 bun run dev --background

@@ -15,7 +15,7 @@ import {
 	parseDataFile,
 } from "./lib/validate";
 
-/** The data folder, relative to slides/management. */
+/** The data folder, relative to sites/management. */
 const dataFolder = "../../data/management";
 
 /**

@@ -1,6 +1,6 @@
-# Coding standards of the management slides site
+# Coding standards of the management site
 
-This document sets the coding standards for the code in `slides/management`. Other parts of the repository, such as the root `src/`, may follow other standards. Tools enforce every rule they can, so this document only states what tools cannot check.
+This document sets the coding standards for the code in `sites/management`. Other parts of the repository, such as the root `src/`, may follow other standards. Tools enforce every rule they can, so this document only states what tools cannot check.
 
 ## How the standards are enforced
 
@@ -8,7 +8,7 @@ This document sets the coding standards for the code in `slides/management`. Oth
 
 ## Rules enforced by configuration
 
-These rules live in configuration files in `slides/management`, which are the reference:
+These rules live in configuration files in `sites/management`, which are the reference:
 
 1. TypeScript runs in strict mode through Astro's `astro/tsconfigs/strictest` preset, set in `tsconfig.json`. `astro check` applies it, including inside `.astro` files.
 2. Biome is the only linter and formatter, with the settings in `biome.json`. Its support for `.astro` files is experimental and is enabled with `html.experimentalFullSupportEnabled`.
@@ -51,7 +51,7 @@ wbs.yaml, WP-R1.1.2, VAL-DATA-8, depends_on lists WP-R1.9.9, which is not an exi
 | `VAL-CODE-12` | Components never read files or content collections directly. |
 | `VAL-CODE-13` | Date and working-day calculations live only in `src/lib`. Components receive dates ready to display. |
 | `VAL-CODE-14` | Components live in `src/components/deck` (slide frame and navigation), in `src/components/shared`, or in the folder of the tab that uses them (`generalities`, `wbs`, `traceability` or `schedule`). |
-| `VAL-CODE-15` | Generated folders, such as `.astro/` in `slides/management` and `dist/` at the root of the repository, are never edited by hand. |
+| `VAL-CODE-15` | Generated folders, such as `.astro/` in `sites/management` and `dist/` at the root of the repository, are never edited by hand. |
 
 ### Components and styling
 

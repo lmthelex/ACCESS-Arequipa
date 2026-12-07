@@ -1,6 +1,6 @@
 # Data files of the management site
 
-This document defines the YAML files in `data/management` that feed the management slides site, and the rules that check them. 
+This document defines the YAML files in `data/management` that feed the management site, and the rules that check them. 
 
 ## Conventions
 

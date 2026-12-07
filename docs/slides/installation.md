@@ -1,6 +1,6 @@
-# Installation of the slides sites
+# Installation of the sites
 
-This guide explains how to install the tools for the management slides site and set its environment variables. The commands to run, build and test the site are in [tech_stack.md](tech_stack.md#commands).
+This guide explains how to install the tools for the management site and set its environment variables. The commands to run, build and test the site are in [tech_stack.md](tech_stack.md#commands).
 
 ## Installation of dependencies on Linux
 
@@ -42,7 +42,7 @@ uv --version
 
 ### Install the packages
 
-Run every command in this guide from `slides/management`. Install the packages with the frozen lockfile flag.
+Run every command in this guide from `sites/management`. Install the packages with the frozen lockfile flag.
 
 ```bash
 bun install --frozen-lockfile
@@ -91,7 +91,7 @@ SLIDE_PORT=4321
 SLIDE_RESOLUTION=1920x1080
 ```
 
-`slides/management/astro.config.mjs` reads this file with Vite's `loadEnv()` helper, pointed at the repository root.
+`sites/management/astro.config.mjs` reads this file with Vite's `loadEnv()` helper, pointed at the repository root.
 
 `SLIDE_PORT` is the port of the dev server and the preview server. The config passes it to Astro's `server.port` option, which both `astro dev` and `astro preview` use. If `SLIDE_PORT` is missing or is not a valid port, the dev server and the build stop with an error. If the port is already in use, Astro tries the next free port and prints the one it chose.
 

@@ -8,9 +8,9 @@ This project aims to develop a digital twin of a public transportation bus fleet
 
 The digital twin will replicate the real-world operating conditions of a diesel bus fleet, using historical and monitored operational data as the foundation for a simulation environment based on Eclipse SUMO.
 
-## Management slides site index
+## Management site index
 
-The management slides site lives in `slides/management`. Its documentation is in `docs/slides`.
+The management site lives in `sites/management`. Its documentation is in `docs/slides`.
 
 | Document | Content |
 |----------|---------|

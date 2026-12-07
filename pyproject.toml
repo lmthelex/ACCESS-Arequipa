@@ -10,33 +10,33 @@ dev = [
 ]
 
 [tool.poe.tasks]
-install.help      = "Install the packages of the slides site from bun.lock and the browser of the layout check"
+install.help      = "Install the packages of the management site from bun.lock and the browser of the layout check"
 install.sequence  = [
     { cmd = "bun install --frozen-lockfile" },
     { cmd = "bunx playwright install chromium" },
 ]
-install.cwd       = "slides/management"
+install.cwd       = "sites/management"
 
 dev.help          = "Start the dev server on the port set by SLIDE_PORT"
 dev.cmd           = "bun run dev"
-dev.cwd           = "slides/management"
+dev.cwd           = "sites/management"
 
 build.help        = "Build the static site into dist/management"
 build.cmd         = "bun run build"
-build.cwd         = "slides/management"
+build.cwd         = "sites/management"
 
 preview.help      = "Serve the built site"
 preview.cmd       = "bun run preview"
-preview.cwd       = "slides/management"
+preview.cwd       = "sites/management"
 
 validate.help     = "Check the data files against the validation rules"
 validate.cmd      = "bun run validate"
-validate.cwd      = "slides/management"
+validate.cwd      = "sites/management"
 
 check.help        = "Run type checking, Biome, the data validation and the tests"
 check.cmd         = "bun run check"
-check.cwd         = "slides/management"
+check.cwd         = "sites/management"
 
 check-layout.help = "Build the site and check the layout of every slide in a browser"
 check-layout.cmd  = "bun run check:layout"
-check-layout.cwd  = "slides/management"
+check-layout.cwd  = "sites/management"

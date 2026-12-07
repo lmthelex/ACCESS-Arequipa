@@ -1,6 +1,6 @@
-# Tech stack of the slides sites
+# Tech stack of the sites
 
-This document covers the tech stack of the management slides site, why each tool was chosen, and the commands to run, build and test the site. The site is static and read-only. It must work like a slide deck.
+This document covers the tech stack of the management site, why each tool was chosen, and the commands to run, build and test the site. The site is static and read-only. It must work like a slide deck.
 
 ## Overview
 
@@ -43,7 +43,7 @@ The tasks of the management site run from the root of the repository.
 | `uv run poe check` | Runs type checking, Biome, the data validation and the tests |
 | `uv run poe check-layout` | Builds the site and checks the layout of every slide in a browser |
 
-`uv run poe` runs Poe the Poet, a task runner whose tasks are defined in `pyproject.toml`. Each task runs a Bun command inside `slides/management`, so running that command from that folder does the same. Any extra argument passes through, as in `uv run poe dev --background`, and `uv run poe` alone lists the tasks. Each task is described below with the Bun command it runs.
+`uv run poe` runs Poe the Poet, a task runner whose tasks are defined in `pyproject.toml`. Each task runs a Bun command inside `sites/management`, so running that command from that folder does the same. Any extra argument passes through, as in `uv run poe dev --background`, and `uv run poe` alone lists the tasks. Each task is described below with the Bun command it runs.
 
 ### Install the packages (`install`)
 
@@ -54,7 +54,7 @@ bun install --frozen-lockfile
 bunx playwright install chromium
 ```
 
-`bun install --frozen-lockfile` installs exactly the versions recorded in `bun.lock`, so everyone gets the same versions. The install fails if `package.json` no longer matches `bun.lock`, instead of changing the lockfile without notice. To add a package on purpose, run `bun add <package>` from `slides/management`. It updates both `package.json` and `bun.lock`, and both files are committed together.
+`bun install --frozen-lockfile` installs exactly the versions recorded in `bun.lock`, so everyone gets the same versions. The install fails if `package.json` no longer matches `bun.lock`, instead of changing the lockfile without notice. To add a package on purpose, run `bun add <package>` from `sites/management`. It updates both `package.json` and `bun.lock`, and both files are committed together.
 
 `bunx playwright install chromium` downloads the browser for the Playwright version recorded in `bun.lock`. It downloads it once per machine, and again only when that version changes.
 
@@ -120,7 +120,7 @@ bun run check:layout
 
 ## How the pieces fit
 
-Data moves in one direction, from the YAML files to the pages, in five steps. The diagram names each step and the file that does it. Paths under `src/` are relative to `slides/management`.
+Data moves in one direction, from the YAML files to the pages, in five steps. The diagram names each step and the file that does it. Paths under `src/` are relative to `sites/management`.
 
 ```mermaid
 flowchart TD
@@ -143,7 +143,7 @@ The steps are these:
 
 ## For the future
 
-The tools below are planned for `slides/architecture`, which will render software diagrams. None of them is in use yet, and none is installed.
+The tools below are planned for `sites/architecture`, which will render software diagrams. None of them is in use yet, and none is installed.
 
 | Tool | Planned purpose |
 |------|-----------------|

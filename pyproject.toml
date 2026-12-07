@@ -3,3 +3,43 @@ name = "access-arequipa"
 version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = []
+
+[dependency-groups]
+dev = [
+    "poethepoet>=0.49.0",
+]
+
+[tool.poe.groups.management]
+heading = "Management Site"
+
+[tool.poe.groups.management.tasks]
+install.help      = "Install the packages of the management site from bun.lock and the browser of the layout check"
+install.sequence  = [
+    { cmd = "bun install --frozen-lockfile" },
+    { cmd = "bunx playwright install chromium" },
+]
+install.cwd       = "sites/management"
+
+dev.help          = "Start the dev server on the port set by SLIDE_PORT"
+dev.cmd           = "bun run dev"
+dev.cwd           = "sites/management"
+
+build.help        = "Build the static site into dist/management"
+build.cmd         = "bun run build"
+build.cwd         = "sites/management"
+
+preview.help      = "Serve the built site"
+preview.cmd       = "bun run preview"
+preview.cwd       = "sites/management"
+
+validate.help     = "Check the data files against the validation rules"
+validate.cmd      = "bun run validate"
+validate.cwd      = "sites/management"
+
+check.help        = "Run type checking, Biome, the data validation and the tests"
+check.cmd         = "bun run check"
+check.cwd         = "sites/management"
+
+check-layout.help = "Build the site and check the layout of every slide in a browser"
+check-layout.cmd  = "bun run check:layout"
+check-layout.cwd  = "sites/management"

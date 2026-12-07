@@ -3,3 +3,8 @@
 __pycache__
 *.pyc
 dist
+
+# environment variables
+.env
+.env.*
+!.env.example

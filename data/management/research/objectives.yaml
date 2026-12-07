@@ -1,0 +1,43 @@
+# RQ1
+- id: RO1.1
+  question: RQ1
+  color: green
+  statement: "Characterize the available GPS data and establish an ground-truth dataset of verified bus paths and stop times to evaluate reconstruction accuracy."
+- id: RO1.2
+  question: RQ1
+  color: green
+  statement: "Define a scoring scheme for bus trajectory reconstruction that covers spatio-temporal accuracy, based on its relevance to consumption estimation."
+- id: RO1.3
+  question: RQ1
+  color: green
+  statement: "Adapt candidate reconstruction approaches from the literature to available Arequipa's GPS data and compare them on the ground-truth dataset using the defined scoring scheme."
+# RQ2
+- id: RO2.1
+  question: RQ2
+  color: green
+  statement: "Select a diesel consumption model capable of representing Arequipa's fleet and determine the data required for its calibration and validation."
+- id: RO2.2
+  question: RQ2
+  color: yellow
+  statement: "Collect the required dataset for Arequipa's diesel buses and split it into independent calibration and validation sets."
+- id: RO2.3
+  question: RQ2
+  color: yellow
+  statement: "Calibrate the candidate consumption models on the calibration set."
+- id: RO2.4
+  question: RQ2
+  color: yellow
+  statement: "Validate and compare the calibrated models on the validation set, and decompose the residual error of the most accurate one into its key sources."
+# RQ3
+- id: RO3.1
+  question: RQ3
+  color: yellow
+  statement: "Select an electric consumption model capable of representing battery-electric buses and determine the data required to parameterize and benchmark it."
+- id: RO3.2
+  question: RQ3
+  color: yellow
+  statement: "Assemble a documented parameter set for representative battery-electric buses suited to Arequipa's routes."
+- id: RO3.3
+  question: RQ3
+  color: red
+  statement: "Benchmark the parameterized model against independent consumption data from manufacturers and comparable fleets."

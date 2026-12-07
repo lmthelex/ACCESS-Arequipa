@@ -1,0 +1,82 @@
+---
+import Slide from "../components/deck/Slide.astro";
+import ColumnHeading from "../components/shared/ColumnHeading.astro";
+import ItemCard from "../components/shared/ItemCard.astro";
+import DeckLayout from "../layouts/DeckLayout.astro";
+import { getDeckData } from "../lib/data";
+import { planGeneralities } from "../lib/slidePlans";
+
+const deck = await getDeckData();
+const slides = planGeneralities(deck);
+const go = deck.generalObjective;
+---
+
+<DeckLayout tab="generalities">
+	{slides.map((slide, index) => (
+		<Slide
+			tab="generalities"
+			title="Generalities"
+			index={index + 1}
+			total={slides.length}
+		>
+			<div class="flex h-full flex-col">
+				{slide.showGeneralObjective && (
+					<div class="mb-6">
+						<ItemCard
+							variant="frame"
+							id={go.id}
+							parentLabel="General objective"
+							statement={go.statement}
+						/>
+					</div>
+				)}
+				<div class="grid min-h-0 flex-1 grid-cols-2 gap-x-12">
+					<section>
+						<ColumnHeading branch="research" label="Research" />
+						<div class="flex flex-col gap-4">
+							{slide.research.map((block) =>
+								block.kind === "header" ? (
+									<ItemCard
+										variant="frame"
+										id={block.header.id}
+										parentLabel={
+											block.continued
+												? `Serves ${block.header.parent.id}, continued`
+												: `Serves ${block.header.parent.id}`
+										}
+										statement={
+											block.continued ? undefined : block.header.statement
+										}
+									/>
+								) : (
+									<div class="ml-10">
+										<ItemCard
+											id={block.child.id}
+											parentLabel={`Answers ${block.child.parent.id}`}
+											color={block.child.color}
+											size="small"
+											statement={block.child.statement}
+										/>
+									</div>
+								),
+							)}
+						</div>
+					</section>
+					<section>
+						<ColumnHeading branch="engineering" label="Engineering" />
+						<div class="flex flex-col gap-4">
+							{slide.engineering.map((objective) => (
+								<ItemCard
+									id={objective.id}
+									parentLabel={`Serves ${objective.parent.id}`}
+									color={objective.color}
+									statement={objective.statement}
+								/>
+							))}
+						</div>
+					</section>
+				</div>
+			</div>
+		</Slide>
+	))}
+</DeckLayout>

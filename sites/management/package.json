@@ -1,0 +1,37 @@
+{
+	"name": "management",
+	"type": "module",
+	"version": "0.0.1",
+	"engines": {
+		"node": ">=24 <25"
+	},
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview",
+		"validate": "bun scripts/validate.ts",
+		"check": "astro check && biome check . && bun run validate && bun test",
+		"check:layout": "astro build && bun scripts/checkLayout.ts",
+		"astro": "astro"
+	},
+	"dependencies": {
+		"@astrojs/react": "^7.1.9",
+		"@fontsource-variable/inter": "^5.3.0",
+		"@fontsource-variable/nunito-sans": "^5.3.0",
+		"@tailwindcss/vite": "^4.3.5",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"astro": "^7.4.14",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"tailwindcss": "^4.3.5",
+		"yaml": "^2.9.1"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
+		"@biomejs/biome": "2.6.10",
+		"@types/bun": "^1.4.5",
+		"playwright": "^1.65.2",
+		"typescript": "^6"
+	}
+}

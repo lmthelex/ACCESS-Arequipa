@@ -1,5 +1,5 @@
 /**
- * The validation rules of docs/slides/data_files.md, one check per rule.
+ * The validation rules of docs/sites/data_files.md, one check per rule.
  * Each check returns the issues it finds, and validateData runs them all.
  */
 import { parse, YAMLParseError } from "yaml";

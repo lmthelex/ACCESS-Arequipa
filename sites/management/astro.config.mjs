@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import { loadEnv } from "vite";
 
-// Node 24 (Krypton) is the only supported runtime, see docs/slides/tech_stack.md.
+// Node 24 (Krypton) is the only supported runtime, see docs/sites/tech_stack.md.
 const nodeMajor = Number(process.versions.node.split(".")[0]);
 if (nodeMajor !== 24) {
 	throw new Error(

@@ -1,6 +1,6 @@
 /**
  * One Zod schema per data file, matching the field tables in
- * docs/slides/data_files.md. The schemas check field types and required
+ * docs/sites/data_files.md. The schemas check field types and required
  * fields. The rules across entries and files live in validate.ts.
  */
 import { z } from "astro/zod";

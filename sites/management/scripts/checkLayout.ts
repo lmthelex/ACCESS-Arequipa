@@ -152,6 +152,12 @@ try {
 		const page = await browser.newPage({ viewport });
 		const errors: string[] = [];
 		page.on("pageerror", (error) => errors.push(String(error)));
+		// A file that does not load, such as a link without the base path, is a failure too.
+		page.on("response", (response) => {
+			if (response.status() >= 400) {
+				errors.push(`${response.status()} ${response.url()}`);
+			}
+		});
 
 		for (const tab of tabs) {
 			await page.goto(`${base}${tab.path}#1`, { waitUntil: "networkidle" });
@@ -180,7 +186,7 @@ try {
 		}
 		for (const error of errors) {
 			failures += 1;
-			console.error(`${size}, script error, ${error}`);
+			console.error(`${size}, page error, ${error}`);
 		}
 		await page.close();
 	}

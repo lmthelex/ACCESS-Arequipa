@@ -1,0 +1,148 @@
+---
+/*
+ * The table of contents of a page. The column variant sits against the right
+ * edge of the window at lg and above. The bar variant is its compact form
+ * below lg: a sticky bar under
+ * the top bar that names the section in view and opens the full list. The
+ * entries are plain links to the section titles, so the URL fragment updates
+ * on its own, and a script marks the entry of the section in view.
+ */
+import ChevronDown from "@tabler/icons/outline/chevron-down.svg";
+import type { TocEntry } from "../../lib/toc";
+import TocList from "./TocList.astro";
+
+interface Props {
+	entries: TocEntry[];
+	variant: "column" | "bar";
+}
+
+const { entries, variant } = Astro.props;
+const first = entries[0];
+---
+
+{variant === "column" ? (
+	<nav aria-label="On this page" data-toc="column">
+		<p class="m-0 mb-3 text-small font-semibold text-ink-muted">On this page</p>
+		<TocList entries={entries} />
+	</nav>
+) : (
+	<div
+		class="sticky top-(--top-bar-height) z-20 border-b border-rule bg-page lg:hidden"
+		data-toc="bar"
+	>
+		<div class="grid-2x">
+			<details class="group cell col-span-full" data-toc-details>
+				<summary class="flex h-(--toc-bar-height) cursor-pointer list-none items-center gap-2 text-small [&::-webkit-details-marker]:hidden">
+					<span class="shrink-0 text-ink-muted">On this page:</span>
+					<span class="truncate font-semibold" data-toc-current>
+						{first?.label}
+					</span>
+					<ChevronDown
+						class="ml-auto size-5 shrink-0 transition-transform group-open:rotate-180"
+						aria-hidden="true"
+					/>
+				</summary>
+				<nav
+					aria-label="On this page"
+					class="max-h-[60svh] overflow-y-auto pb-4"
+					data-toc-scroll
+				>
+					<TocList entries={entries} />
+				</nav>
+			</details>
+		</div>
+	</div>
+)}
+
+<script>
+// Marks the entry of the section in view in both forms of the table of
+// contents. A section is in view once its title passes under the sticky
+// bars. At the bottom of the page, the last title in the window wins. A
+// table of contents taller than its frame scrolls to keep the marked entry
+// in view (data-toc-scroll).
+const links = Array.from(
+	document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"),
+);
+const ids = [...new Set(links.map((link) => link.dataset.tocLink ?? ""))];
+const targets = ids
+	.map((id) => document.getElementById(id))
+	.filter((target): target is HTMLElement => target !== null);
+const current = document.querySelector<HTMLElement>("[data-toc-current]");
+const details =
+	document.querySelector<HTMLDetailsElement>("[data-toc-details]");
+
+const activeTarget = (): HTMLElement | undefined => {
+	const offset =
+		Number.parseFloat(
+			getComputedStyle(document.documentElement).scrollPaddingTop,
+		) || 0;
+	const atBottom =
+		window.innerHeight + window.scrollY >=
+		document.documentElement.scrollHeight - 2;
+	const line = atBottom ? window.innerHeight - 1 : offset + 8;
+	let active = targets[0];
+	for (const target of targets) {
+		if (target.getBoundingClientRect().top <= line) active = target;
+	}
+	return active;
+};
+
+/** Scrolls the frame of a link, not the page, until the link shows. */
+const keepInView = (link: HTMLElement): void => {
+	const frame = link.closest<HTMLElement>("[data-toc-scroll]");
+	if (frame === null || frame.clientHeight === 0) return;
+	const linkBox = link.getBoundingClientRect();
+	const frameBox = frame.getBoundingClientRect();
+	const margin = linkBox.height;
+	if (linkBox.top < frameBox.top + margin) {
+		frame.scrollTop -= frameBox.top + margin - linkBox.top;
+	} else if (linkBox.bottom > frameBox.bottom - margin) {
+		frame.scrollTop += linkBox.bottom - (frameBox.bottom - margin);
+	}
+};
+
+let shown: string | undefined;
+const update = (): void => {
+	const active = activeTarget();
+	for (const link of links) {
+		if (link.dataset.tocLink === active?.id) {
+			link.setAttribute("aria-current", "location");
+			if (active?.id !== shown) keepInView(link);
+		} else {
+			link.removeAttribute("aria-current");
+		}
+	}
+	shown = active?.id;
+	const label = links.find((link) => link.dataset.tocLink === active?.id);
+	if (current && label) current.textContent = label.textContent;
+};
+
+let scheduled = false;
+const schedule = (): void => {
+	if (scheduled) return;
+	scheduled = true;
+	requestAnimationFrame(() => {
+		scheduled = false;
+		update();
+	});
+};
+
+// Choosing an entry in the compact form closes it, and opening it shows the
+// marked entry.
+for (const link of links) {
+	link.addEventListener("click", () => {
+		if (details) details.open = false;
+	});
+}
+details?.addEventListener("toggle", () => {
+	const marked = details.querySelector<HTMLElement>(
+		'[aria-current="location"]',
+	);
+	if (details.open && marked) keepInView(marked);
+});
+
+window.addEventListener("scroll", schedule, { passive: true });
+window.addEventListener("resize", schedule);
+window.addEventListener("hashchange", schedule);
+update();
+</script>

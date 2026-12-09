@@ -1,0 +1,102 @@
+---
+/*
+ * The work packages of one objective, as a table with the columns ID, work
+ * package and progress. Below md each row reflows into a stacked block, and
+ * the explicit ARIA roles keep the table readable when its display changes.
+ * Each row has the HTML id of its package, is highlighted when the URL points
+ * at it, and opens the Schedule tab centred on the package.
+ */
+
+import type { WorkPackageView } from "../../lib/data";
+import { tabHref } from "../../lib/navigation";
+import ConfidenceBadge from "../shared/ConfidenceBadge.astro";
+import { Progress } from "../starwind/progress";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "../starwind/table";
+
+interface Props {
+	objectiveId: string;
+	workPackages: WorkPackageView[];
+}
+
+const { objectiveId, workPackages } = Astro.props;
+const stacked = "max-md:block max-md:h-auto max-md:p-0";
+/*
+ * The ID and progress columns fit their content, the ID over its confidence,
+ * whether the panel is open or not, and the work package takes the rest.
+ */
+const sideColumn = "md:w-36";
+---
+
+<Table
+	aria-label={`Work packages of ${objectiveId}`}
+	class="text-body max-md:block md:table-fixed"
+>
+	<colgroup>
+		<col class={sideColumn}>
+		<col>
+		<col class={sideColumn}>
+	</colgroup>
+	<TableHeader class="max-md:sr-only">
+		<TableRow class="hover:bg-transparent">
+			<TableHead class="text-small">ID</TableHead>
+			<TableHead class="text-small">Work package</TableHead>
+			<TableHead class="text-small">Progress</TableHead>
+		</TableRow>
+	</TableHeader>
+	<TableBody class="max-md:block">
+		{workPackages.length === 0 ? (
+			<TableRow>
+				<TableCell colspan="3" class="whitespace-normal text-ink-muted">
+					No work packages serve this objective yet.
+				</TableCell>
+			</TableRow>
+		) : (
+			workPackages.map((workPackage) => (
+				<TableRow
+					id={workPackage.id}
+					class="relative target:bg-brand-soft/30 max-md:grid max-md:gap-2 max-md:py-4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-outline"
+				>
+					<TableCell class:list={["py-3 align-top whitespace-normal", stacked]}>
+						<div class="flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-col md:items-start">
+							<a
+								href={tabHref("schedule", workPackage.id)}
+								class="font-bold text-row-label underline-offset-4 outline-none hover:underline after:absolute after:inset-0"
+							>
+								{workPackage.id}
+								<span class="sr-only"> in the schedule</span>
+							</a>
+							<ConfidenceBadge color={workPackage.color} />
+						</div>
+					</TableCell>
+					<TableCell class:list={["py-3 align-top whitespace-normal", stacked]}>
+						<p class="m-0">{workPackage.package}</p>
+						<p class="m-0 mt-1 text-small text-ink-muted">
+							<span class="font-semibold">Deliverable:</span>{" "}
+							{workPackage.deliverable}
+						</p>
+					</TableCell>
+					<TableCell class:list={["py-3 align-top whitespace-normal", stacked]}>
+						<div class="flex items-center gap-3">
+							<span class="text-small text-ink-muted md:hidden">Progress</span>
+							<Progress
+								value={workPackage.progress}
+								class="h-2 flex-1"
+								aria-label={`Progress of ${workPackage.id}`}
+							/>
+							<span class="w-12 shrink-0 text-right text-small tabular-nums">
+								{workPackage.progress}%
+							</span>
+						</div>
+					</TableCell>
+				</TableRow>
+			))
+		)}
+	</TableBody>
+</Table>

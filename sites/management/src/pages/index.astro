@@ -1,82 +1,26 @@
 ---
-import Slide from "../components/deck/Slide.astro";
-import ColumnHeading from "../components/shared/ColumnHeading.astro";
-import ItemCard from "../components/shared/ItemCard.astro";
-import DeckLayout from "../layouts/DeckLayout.astro";
-import { getDeckData } from "../lib/data";
-import { planGeneralities } from "../lib/slidePlans";
-
-const deck = await getDeckData();
-const slides = planGeneralities(deck);
-const go = deck.generalObjective;
+/*
+ * The welcome page, on the 2x Grid without the documentation shell. The
+ * buttons span 8 columns each at lg and above, 4 at md, and stack at sm.
+ */
+import DocLink from "../components/shell/DocLink.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<DeckLayout tab="generalities">
-	{slides.map((slide, index) => (
-		<Slide
-			tab="generalities"
-			title="Generalities"
-			index={index + 1}
-			total={slides.length}
+<BaseLayout title="ACCESS Arequipa">
+	<main class="grid-2x min-h-svh content-center gap-y-10 py-16">
+		<h1
+			class="cell col-span-full m-0 font-display text-display font-black text-ink"
 		>
-			<div class="flex h-full flex-col">
-				{slide.showGeneralObjective && (
-					<div class="mb-6">
-						<ItemCard
-							variant="frame"
-							id={go.id}
-							parentLabel="General objective"
-							statement={go.statement}
-						/>
-					</div>
-				)}
-				<div class="grid min-h-0 flex-1 grid-cols-2 gap-x-12">
-					<section>
-						<ColumnHeading branch="research" label="Research" />
-						<div class="flex flex-col gap-4">
-							{slide.research.map((block) =>
-								block.kind === "header" ? (
-									<ItemCard
-										variant="frame"
-										id={block.header.id}
-										parentLabel={
-											block.continued
-												? `Serves ${block.header.parent.id}, continued`
-												: `Serves ${block.header.parent.id}`
-										}
-										statement={
-											block.continued ? undefined : block.header.statement
-										}
-									/>
-								) : (
-									<div class="ml-10">
-										<ItemCard
-											id={block.child.id}
-											parentLabel={`Answers ${block.child.parent.id}`}
-											color={block.child.color}
-											size="small"
-											statement={block.child.statement}
-										/>
-									</div>
-								),
-							)}
-						</div>
-					</section>
-					<section>
-						<ColumnHeading branch="engineering" label="Engineering" />
-						<div class="flex flex-col gap-4">
-							{slide.engineering.map((objective) => (
-								<ItemCard
-									id={objective.id}
-									parentLabel={`Serves ${objective.parent.id}`}
-									color={objective.color}
-									statement={objective.statement}
-								/>
-							))}
-						</div>
-					</section>
-				</div>
+			ACCESS Arequipa
+		</h1>
+		<nav aria-label="Documentation" class="subgrid-2x col-span-full gap-y-4">
+			<div class="cell col-span-4 md:col-span-4 md:gutter-narrow lg:col-span-8">
+				<DocLink section="management" variant="tile" />
 			</div>
-		</Slide>
-	))}
-</DeckLayout>
+			<div class="cell col-span-4 md:col-span-4 md:gutter-narrow lg:col-span-8">
+				<DocLink section="software" variant="tile" />
+			</div>
+		</nav>
+	</main>
+</BaseLayout>

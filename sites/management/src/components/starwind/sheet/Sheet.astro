@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from "astro/types";
+
+import { Dialog } from "../dialog";
+
+type Props = ComponentProps<typeof Dialog>;
+
+const { class: className, "data-slot": slot = "sheet", ...rest } = Astro.props;
+---
+
+<Dialog class:list={["starwind-sheet", className]} {...rest} data-slot={slot}>
+	<slot />
+</Dialog>

@@ -1,5 +1,3 @@
-# Checks and builds the management site on every push. A push to main also
-# deploys it to GitHub Pages, at https://<owner>.github.io/<repository>/.
 name: Deploy the management site
 
 on:
@@ -15,15 +13,12 @@ permissions:
   pages: write
   id-token: write
 
-# One deployment at a time. A deployment that already started is not cancelled.
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 env:
-  # The .env file is not in git, so the build reads its settings from here.
-  SLIDE_PORT: "4321"
-  SLIDE_RESOLUTION: "1920x1080"
+  SITE_PORT: "4321"
 
 jobs:
   build:
@@ -34,11 +29,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Gives the path the site is served under, such as /ACCESS-Arequipa.
       - id: pages
         uses: actions/configure-pages@v5
 
-      # The site only accepts Node 24 (Krypton).
+      - name: Set the base path
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: echo "SITE_BASE=${BASE_PATH}/" >> "$GITHUB_ENV"
+
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -56,11 +54,8 @@ jobs:
       - name: Install the browser of the layout check
         run: bunx playwright install --with-deps chromium
 
-      # It builds the site into dist/management before it checks the layout.
       - name: Build and check the layout
         run: bun run check:layout
-        env:
-          SITE_BASE: ${{ steps.pages.outputs.base_path }}/
 
       - name: Keep the layout screenshots
         if: always()

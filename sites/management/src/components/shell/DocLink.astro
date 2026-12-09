@@ -1,0 +1,100 @@
+---
+/*
+ * The button of a documentation section. A section without a path in
+ * src/lib/navigation.ts is shown as inactive, with "Not available yet". The
+ * bar variant sits in the orange top bar, the panel variant in the light
+ * orange overlay panel below md, and the tile variant on the welcome page. On
+ * both oranges, text and marks are black, which keeps the contrast of WCAG AA.
+ */
+import ArrowRight from "@tabler/icons/outline/arrow-right.svg";
+import {
+	type DocSectionId,
+	docSectionHref,
+	docSections,
+} from "../../lib/navigation";
+
+interface Props {
+	section: DocSectionId;
+	variant: "bar" | "panel" | "tile";
+	/** Whether the page belongs to this section, which marks it with a bar. */
+	current?: boolean;
+}
+
+const { section, variant, current = false } = Astro.props;
+const entry = docSections.find((item) => item.id === section);
+if (entry === undefined) throw new Error(`Unknown section ${section}`);
+const href = docSectionHref(section);
+const unavailable = "Not available yet";
+---
+
+{variant === "bar" &&
+	(href === undefined ? (
+		<span
+			aria-disabled="true"
+			class="flex h-full flex-col justify-center px-1 text-small text-ink"
+		>
+			<span class="font-semibold">{entry.label}</span>
+			<span>{unavailable}</span>
+		</span>
+	) : (
+		<a
+			href={href}
+			aria-current={current ? "page" : undefined}
+			class:list={[
+				"relative flex h-full items-center px-1 text-small font-semibold text-ink no-underline",
+				"rounded-sm underline-offset-4 outline-offset-[-2px] hover:underline focus-visible:outline-2 focus-visible:outline-ink",
+				"after:absolute after:inset-x-0 after:bottom-0 after:h-1",
+				current ? "after:bg-ink" : "after:bg-transparent",
+			]}
+		>
+			{entry.label}
+		</a>
+	))}
+
+{variant === "panel" &&
+	(href === undefined ? (
+		<span
+			aria-disabled="true"
+			class="flex flex-col px-2.5 py-2 text-small text-ink"
+		>
+			<span class="font-semibold">{entry.label}</span>
+			<span>{unavailable}</span>
+		</span>
+	) : (
+		<a
+			href={href}
+			aria-current={current ? "page" : undefined}
+			class="flex rounded-md px-2.5 py-2 text-small font-semibold text-ink no-underline hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-sidebar-outline"
+		>
+			<span
+				class:list={[
+					"border-b-2 pb-0.5",
+					current ? "border-ink" : "border-transparent",
+				]}
+			>
+				{entry.label}
+			</span>
+		</a>
+	))}
+
+{variant === "tile" &&
+	(href === undefined ? (
+		<span
+			aria-disabled="true"
+			class="flex min-h-36 flex-col justify-between gap-6 rounded-box border-2 border-dashed border-rule p-4 text-ink-muted"
+		>
+			<span class="text-subtitle font-bold">{entry.label}</span>
+			<span class="text-small font-semibold">{unavailable}</span>
+		</span>
+	) : (
+		<a
+			href={href}
+			class="group flex min-h-36 flex-col justify-between gap-6 rounded-box border-2 border-ink p-4 text-ink no-underline hover:border-brand hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline"
+		>
+			<span class="text-subtitle font-bold">{entry.label}</span>
+			<ArrowRight
+				class="size-6 self-end transition-transform group-hover:translate-x-1"
+				aria-hidden="true"
+			/>
+		</a>
+	))}

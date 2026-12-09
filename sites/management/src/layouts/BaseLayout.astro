@@ -1,0 +1,24 @@
+---
+/* The HTML document of every page: head, styles and body. */
+import "../styles/global.css";
+import { withBase } from "../lib/navigation";
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")}>
+		<title>{title}</title>
+	</head>
+	<body class="min-h-svh bg-page font-sans text-ink">
+		<slot />
+	</body>
+</html>

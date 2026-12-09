@@ -1,0 +1,100 @@
+/*
+ * The Carbon 2x Grid, written in CSS for Tailwind 4. It follows the
+ * specification of Carbon's CSS Grid (@carbon/grid 11): breakpoints, column
+ * counts, margins, the 32 px gutter split as a margin on each side of a cell,
+ * and the wide, narrow and condensed gutter modes. Carbon emulates subgrids
+ * with nested grids, because it predates CSS subgrid, so this file uses the
+ * native subgrid instead.
+ *
+ * Usage, see docs/sites/coding_standards.md:
+ *   grid-2x                the page grid, 4, 8 or 16 columns
+ *   subgrid-2x             a region whose children align to the page columns
+ *   cell                   a child that carries the gutter of its mode
+ *   gutter-wide|narrow|condensed   the gutter mode of a cell and its children
+ * Spans and offsets use Tailwind's col-span-* and col-start-*.
+ */
+
+@theme {
+	/*
+	 * Carbon breakpoints. Below md is Carbon's sm, so unprefixed classes apply
+	 * to sm. Carbon's max is named 2xl, because a breakpoint named max would
+	 * silently disable Tailwind's max-* range variants, such as max-lg.
+	 */
+	--breakpoint-*: initial;
+	--breakpoint-md: 42rem; /* 672 px, 8 columns */
+	--breakpoint-lg: 66rem; /* 1056 px, 16 columns */
+	--breakpoint-xlg: 82rem; /* 1312 px */
+	--breakpoint-2xl: 99rem; /* 1584 px, Carbon's max */
+}
+
+:root {
+	--grid-columns: 4;
+	--grid-margin: 0rem;
+	--grid-gutter: 2rem;
+	--grid-max-width: 99rem;
+
+	@variant md {
+		--grid-columns: 8;
+		--grid-margin: 1rem;
+	}
+
+	@variant lg {
+		--grid-columns: 16;
+	}
+
+	@variant 2xl {
+		--grid-margin: 1.5rem;
+	}
+}
+
+/* The page grid. Cells inherit the wide gutter unless they set a mode. */
+@utility grid-2x {
+	--grid-gutter-start: calc(var(--grid-gutter) / 2);
+	--grid-gutter-end: calc(var(--grid-gutter) / 2);
+	display: grid;
+	box-sizing: border-box;
+	grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+	inline-size: 100%;
+	max-inline-size: var(--grid-max-width);
+	margin-inline: auto;
+	padding-inline: var(--grid-margin);
+}
+
+/*
+ * A region that spans some columns and lays its children on the same
+ * columns. It has no gutter of its own, so its tracks match the page grid,
+ * and it resets its children to the wide gutter.
+ */
+@utility subgrid-2x {
+	--grid-gutter-start: calc(var(--grid-gutter) / 2);
+	--grid-gutter-end: calc(var(--grid-gutter) / 2);
+	display: grid;
+	grid-template-columns: subgrid;
+	margin-inline: 0;
+}
+
+/* A child of the grid, with the gutter of its mode on each side. */
+@utility cell {
+	margin-inline: var(--grid-gutter-start) var(--grid-gutter-end);
+}
+
+/* Wide: the default. Text sits 16 px inside the column edges. */
+@utility gutter-wide {
+	--grid-gutter-start: calc(var(--grid-gutter) / 2);
+	--grid-gutter-end: calc(var(--grid-gutter) / 2);
+}
+
+/*
+ * Narrow: the cell hangs 16 px into the gutter on its start side, so the
+ * text inside a box with 16 px of padding lines up with wide text.
+ */
+@utility gutter-narrow {
+	--grid-gutter-start: 0rem;
+	--grid-gutter-end: calc(var(--grid-gutter) / 2);
+}
+
+/* Condensed: a 1 px gutter, for cells that read as one surface. */
+@utility gutter-condensed {
+	--grid-gutter-start: 0.03125rem;
+	--grid-gutter-end: 0.03125rem;
+}

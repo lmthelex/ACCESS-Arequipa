@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import type { ManagementData, WorkPackage } from "./schemas";
+import {
+	type ManagementData,
+	type WorkPackage,
+	workPackageSchema,
+} from "./schemas";
 import {
 	DataValidationError,
 	formatIssue,
@@ -41,6 +45,7 @@ function workPackage(fields: Partial<WorkPackage>): WorkPackage {
 		start: "07-12-2026",
 		end: "11-12-2026",
 		deliverable: "Deliverable",
+		progress: 0,
 		depends_on: [],
 		...fields,
 	};
@@ -176,6 +181,34 @@ describe("validateData", () => {
 			statement: "Engineering objective",
 		};
 		expect(rulesBroken(data)).toContain("VAL-DATA-13");
+	});
+
+	test("VAL-DATA-14 accepts progress from 0 to 100, decimals included", () => {
+		for (const progress of [0, 37.5, 100]) {
+			const data = validData();
+			data.workPackages[0] = { ...packageAt(data, 0), progress };
+			expect(rulesBroken(data)).toEqual([]);
+		}
+	});
+
+	test("VAL-DATA-14 flags progress below 0 or above 100", () => {
+		for (const progress of [-1, 100.5]) {
+			const data = validData();
+			data.workPackages[0] = { ...packageAt(data, 0), progress };
+			expect(rulesBroken(data)).toEqual(["VAL-DATA-14"]);
+		}
+	});
+});
+
+describe("workPackageSchema", () => {
+	test("requires progress as a number", () => {
+		const { progress: _, ...withoutProgress } = workPackage({});
+		expect(workPackageSchema.safeParse(withoutProgress).success).toBe(false);
+		expect(
+			workPackageSchema.safeParse({ ...workPackage({}), progress: "40%" })
+				.success,
+		).toBe(false);
+		expect(workPackageSchema.safeParse(workPackage({})).success).toBe(true);
 	});
 });
 

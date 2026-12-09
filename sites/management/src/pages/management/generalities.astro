@@ -1,0 +1,96 @@
+---
+/*
+ * The Generalities tab: the general objective, then Research with each
+ * research question and its objectives indented, then Engineering. From md
+ * each level indents one column, or two at lg, as in BranchSection. Below md,
+ * where a column is a quarter of the screen, the boxes indent by rem to clear
+ * the connector of BranchSection: 2.25rem for questions and engineering
+ * objectives, 3.5rem for research objectives. Every objective opens the WBS
+ * tab at its section.
+ */
+import BranchSection from "../../components/generalities/BranchSection.astro";
+import ObjectiveCard from "../../components/shared/ObjectiveCard.astro";
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { getManagementData } from "../../lib/data";
+import { tabHref } from "../../lib/navigation";
+import { generalitiesToc } from "../../lib/toc";
+
+const view = await getManagementData();
+const go = view.generalObjective;
+const card = "cell md:gutter-narrow";
+---
+
+<DocsLayout tab="generalities" toc={generalitiesToc(view)}>
+	<section
+		id="general-objective"
+		aria-labelledby="general-objective-title"
+		class:list={[card, "col-span-full"]}
+	>
+		<ObjectiveCard
+			id={go.id}
+			title="General objective"
+			headingId="general-objective-title"
+			level={2}
+			statement={go.statement}
+		/>
+	</section>
+
+	<BranchSection id="research" title="Research" last={false}>
+		{view.researchQuestions.map((question) => (
+			<>
+				<div
+					class:list={[
+						card,
+						"col-span-full ps-9 md:col-[2/-1] md:ps-0 lg:col-[3/-1] xlg:col-[2/-1]",
+					]}
+				>
+					<ObjectiveCard
+						id={question.id}
+						level={3}
+						branch="research"
+						statement={question.statement}
+					/>
+				</div>
+				{question.objectives.map((objective) => (
+					<div
+						class:list={[
+							card,
+							"col-span-full ps-14 md:col-[3/-1] md:ps-0 lg:col-[5/-1] xlg:col-[3/-1]",
+						]}
+					>
+						<ObjectiveCard
+							id={objective.id}
+							level={4}
+							branch="research"
+							color={objective.color}
+							statement={objective.statement}
+							href={tabHref("wbs", objective.id)}
+							linkHint="in the WBS"
+						/>
+					</div>
+				))}
+			</>
+		))}
+	</BranchSection>
+
+	<BranchSection id="engineering" title="Engineering" last>
+		{view.engineeringObjectives.map((objective) => (
+			<div
+				class:list={[
+					card,
+					"col-span-full ps-9 md:col-[2/-1] md:ps-0 lg:col-[3/-1] xlg:col-[2/-1]",
+				]}
+			>
+				<ObjectiveCard
+					id={objective.id}
+					level={3}
+					branch="engineering"
+					color={objective.color}
+					statement={objective.statement}
+					href={tabHref("wbs", objective.id)}
+					linkHint="in the WBS"
+				/>
+			</div>
+		))}
+	</BranchSection>
+</DocsLayout>

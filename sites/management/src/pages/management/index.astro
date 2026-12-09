@@ -1,0 +1,16 @@
+---
+/* The Methodology tab, the default tab of the management documentation. Its content is not written yet. */
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { methodologyToc } from "../../lib/toc";
+---
+
+<DocsLayout tab="methodology" toc={methodologyToc()}>
+	<div
+		class="cell col-span-full rounded-box border-2 border-dashed border-rule px-4 py-6 md:gutter-narrow"
+	>
+		<p class="m-0 text-label font-bold">Content pending</p>
+		<p class="m-0 mt-2 text-body text-ink-muted">
+			The methodology is not written yet. It will be published on this page.
+		</p>
+	</div>
+</DocsLayout>

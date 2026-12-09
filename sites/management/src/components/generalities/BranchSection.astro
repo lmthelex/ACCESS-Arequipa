@@ -1,0 +1,64 @@
+---
+/*
+ * A branch of the general objective, Research or Engineering, with its title
+ * and the connector from the general objective: a vertical line, then an
+ * elbow with an arrowhead into the title. It is drawn from the boxes of the
+ * section and its title, so it stretches with the content.
+ *
+ * The line runs 1.5rem from the left edge of the content, which puts it under
+ * the rectangle of the general objective at every width, so it departs from
+ * it. It reaches up through the 2rem gap above the section (gap-y-8 in
+ * DocsLayout), to the general objective or to the branch before. From md the
+ * elbow fills the indent of one level and the title starts after it. A level
+ * is one column at md and from xlg, and two columns at lg, where the panel
+ * and the table of contents leave the 16 columns narrow. Below md, where a
+ * column is a quarter of the screen, the title and the boxes of the branch
+ * are indented by 2.25rem instead, and the elbow is drawn on the title.
+ */
+interface Props {
+	id: string;
+	title: string;
+	/** The last branch ends its line at its title, the others continue past it. */
+	last: boolean;
+}
+
+const { id, title, last } = Astro.props;
+/* The arrowhead, 0.5rem long and 0.625rem high, as a CSS triangle for the title below md. */
+const arrowhead =
+	"after:absolute after:top-1/2 after:left-6 after:-translate-y-1/2 after:border-y-[0.3125rem] after:border-l-[0.5rem] after:border-y-transparent after:border-l-ink";
+---
+
+<section
+	id={id}
+	aria-labelledby={`${id}-title`}
+	class:list={[
+		"subgrid-2x relative col-span-full gap-y-4",
+		"before:absolute before:-top-8 before:left-6 before:border-l-2 before:border-ink",
+		last ? "before:h-[calc(2rem+1.5rem)]" : "before:-bottom-8",
+	]}
+>
+	<span
+		aria-hidden="true"
+		class="relative col-start-1 row-start-1 hidden h-12 after:absolute after:top-1/2 after:right-0 after:left-6 after:border-t-2 after:border-ink md:block lg:col-span-2 xlg:col-span-1"
+	>
+		<svg
+			aria-hidden="true"
+			viewBox="0 0 8 8"
+			class="absolute top-1/2 -right-2 size-3.5 -translate-y-1/2 fill-ink"
+		>
+			<path d="M0 0 L8 4 L0 8 z"></path>
+		</svg>
+	</span>
+	<h2
+		id={`${id}-title`}
+		class:list={[
+			"cell relative col-span-full row-start-1 m-0 flex h-12 items-center ps-9 font-display text-subtitle font-bold",
+			"before:absolute before:top-1/2 before:left-2 before:w-4 before:border-t-2 before:border-ink",
+			arrowhead,
+			"md:col-[2/-1] md:ps-0 md:before:hidden md:after:hidden lg:col-[3/-1] xlg:col-[2/-1]",
+		]}
+	>
+		{title}
+	</h2>
+	<slot />
+</section>

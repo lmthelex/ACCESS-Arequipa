@@ -1,0 +1,156 @@
+---
+/*
+ * The left panel of the management documentation, built on the Starwind
+ * sidebar, in the light brand orange, a lighter tone than the top bar. At lg
+ * and above it pushes the content, with icons only when collapsed and icons
+ * with labels when expanded, which is the default. Below lg it opens as an
+ * overlay. The state the reader chooses persists in localStorage, and an
+ * inline script applies it before the first paint, so the panel never
+ * flashes.
+ */
+import ChartGantt from "@tabler/icons/outline/chart-gantt.svg";
+import Hierarchy from "@tabler/icons/outline/hierarchy-2.svg";
+import Notebook from "@tabler/icons/outline/notebook.svg";
+import Target from "@tabler/icons/outline/target.svg";
+import { docSections, type TabId, tabHref, tabs } from "../../lib/navigation";
+import {
+	Sidebar,
+	SidebarContent,
+	SidebarGroup,
+	SidebarGroupLabel,
+	SidebarMenu,
+	SidebarMenuButton,
+	SidebarMenuItem,
+} from "../starwind/sidebar";
+import DocLink from "./DocLink.astro";
+
+interface Props {
+	current: TabId;
+}
+
+const { current } = Astro.props;
+const icons = {
+	methodology: Notebook,
+	generalities: Target,
+	wbs: Hierarchy,
+	schedule: ChartGantt,
+} as const;
+---
+
+<Sidebar collapsible="icon" defaultOpen label="Navigation panel">
+	<SidebarContent class="pt-2">
+		<SidebarGroup class="md:hidden">
+			<SidebarGroupLabel class="text-sidebar-foreground"
+				>Documentation</SidebarGroupLabel
+			>
+			<SidebarMenu>
+				{docSections.map((section) => (
+					<SidebarMenuItem>
+						<DocLink
+							section={section.id}
+							variant="panel"
+							current={section.id === "management"}
+						/>
+					</SidebarMenuItem>
+				))}
+			</SidebarMenu>
+		</SidebarGroup>
+		<SidebarGroup>
+			<nav aria-label="Management documentation">
+				<SidebarMenu>
+					{tabs.map((tab) => {
+						const Icon = icons[tab.id];
+						const isCurrent = tab.id === current;
+						return (
+							<SidebarMenuItem>
+								<SidebarMenuButton
+									href={tabHref(tab.id)}
+									isActive={isCurrent}
+									tooltip={tab.label}
+									aria-current={isCurrent ? "page" : undefined}
+								>
+									<span
+										class:list={[
+											"relative flex shrink-0",
+											"after:absolute after:inset-x-0 after:-bottom-1.5 after:hidden after:h-0.5",
+											isCurrent &&
+												"after:bg-ink group-data-[collapsible=icon]:after:block",
+										]}
+									>
+										<Icon class="size-5" aria-hidden="true" />
+									</span>
+									<span
+										class:list={[
+											"border-b-2 pb-0.5",
+											isCurrent ? "border-ink" : "border-transparent",
+										]}
+									>
+										{tab.label}
+									</span>
+								</SidebarMenuButton>
+							</SidebarMenuItem>
+						);
+					})}
+				</SidebarMenu>
+			</nav>
+		</SidebarGroup>
+	</SidebarContent>
+</Sidebar>
+
+<script is:inline>
+// Applies the stored state before the first paint. The default is expanded.
+(() => {
+	let state = null;
+	try {
+		state = localStorage.getItem("access-panel");
+	} catch {
+		return;
+	}
+	if (state !== "collapsed") return;
+	document
+		.querySelector('[data-slot="sidebar-provider"]')
+		?.setAttribute("data-state", "collapsed");
+	const sidebar = document.querySelector('[data-slot="sidebar"]');
+	sidebar?.setAttribute("data-state", "collapsed");
+	sidebar?.setAttribute("data-collapsible", "icon");
+})();
+</script>
+
+<script>
+// Stores the state of the panel, and keeps aria-expanded on the toggle
+// true when the panel is expanded at lg and above, or open below lg.
+const storageKey = "access-panel";
+const provider = document.querySelector<HTMLElement>(
+	'[data-slot="sidebar-provider"]',
+);
+const toggle = document.querySelector<HTMLElement>("[data-panel-toggle]");
+const overlay = provider?.querySelector<HTMLDialogElement>(
+	'[data-slot="sidebar-mobile"] dialog',
+);
+const desktop = provider?.querySelector<HTMLElement>('[data-slot="sidebar"]');
+
+const syncToggle = (): void => {
+	if (!provider || !toggle) return;
+	const isOverlay =
+		desktop !== null &&
+		desktop !== undefined &&
+		getComputedStyle(desktop).display === "none";
+	const expanded = isOverlay
+		? overlay?.open === true
+		: provider.dataset.state === "expanded";
+	toggle.setAttribute("aria-expanded", String(expanded));
+};
+
+provider?.addEventListener("sidebar:change", () => {
+	try {
+		localStorage.setItem(storageKey, provider.dataset.state ?? "collapsed");
+	} catch {
+		// Storage can be unavailable, for example in private windows.
+	}
+	syncToggle();
+});
+provider?.addEventListener("sidebar:mobile-change", syncToggle);
+overlay?.addEventListener("close", syncToggle);
+window.addEventListener("resize", syncToggle);
+syncToggle();
+</script>

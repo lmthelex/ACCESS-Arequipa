@@ -1,7 +1,7 @@
 /**
  * Loads the content collections, validates them and joins them into the
- * shapes the pages need. Pages call getDeckData and pass the result down to
- * components as props.
+ * shapes the pages need. Pages call getManagementData and pass the result
+ * down to components as props.
  */
 import { getCollection } from "astro:content";
 import {
@@ -81,7 +81,7 @@ export interface Timeline {
 	endLabel: string;
 }
 
-export interface DeckData {
+export interface ManagementView {
 	generalObjective: GeneralObjective;
 	researchQuestions: QuestionView[];
 	researchObjectives: ObjectiveView[];
@@ -158,7 +158,7 @@ function buildTimeline(workPackages: WorkPackage[]): Timeline {
 }
 
 /** Loads, validates and joins the management data. Invalid data stops the build. */
-export async function getDeckData(): Promise<DeckData> {
+export async function getManagementData(): Promise<ManagementView> {
 	const data = await loadManagementData();
 	const issues = validateData(data);
 	if (issues.length > 0) throw new DataValidationError(issues);

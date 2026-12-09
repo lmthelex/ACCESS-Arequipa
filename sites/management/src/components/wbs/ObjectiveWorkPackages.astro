@@ -1,0 +1,37 @@
+---
+/*
+ * One objective in the WBS tab: its rectangle across the content columns,
+ * then the table of its work packages, indented one column from md, or two
+ * at lg, where the 16 columns are narrow, as in the Generalities tab.
+ */
+import type { ObjectiveView } from "../../lib/data";
+import ObjectiveCard from "../shared/ObjectiveCard.astro";
+import WorkPackageTable from "./WorkPackageTable.astro";
+
+interface Props {
+	objective: ObjectiveView;
+}
+
+/* The ID of the objective is a level 3 heading, under the title of its branch. */
+const { objective } = Astro.props;
+---
+
+<div class="subgrid-2x col-span-full gap-y-3">
+	<div class="cell col-span-full md:gutter-narrow">
+		<ObjectiveCard
+			id={objective.id}
+			level={3}
+			branch={objective.branch}
+			color={objective.color}
+			statement={objective.statement}
+		/>
+	</div>
+	<div
+		class="cell col-span-full md:col-[2/-1] md:gutter-narrow lg:col-[3/-1] xlg:col-[2/-1]"
+	>
+		<WorkPackageTable
+			objectiveId={objective.id}
+			workPackages={objective.workPackages}
+		/>
+	</div>
+</div>

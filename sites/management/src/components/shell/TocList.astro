@@ -1,0 +1,36 @@
+---
+/*
+ * The nested list of a table of contents, rendered recursively. Every entry
+ * marks itself on the same rail on the left, and deeper entries indent only
+ * their text.
+ */
+import type { TocEntry } from "../../lib/toc";
+
+interface Props {
+	entries: TocEntry[];
+	depth?: 0 | 1 | 2;
+}
+
+const { entries, depth = 0 } = Astro.props;
+const indent = ["pl-3", "pl-6", "pl-9"] as const;
+const link = [
+	"-ml-0.5 block border-l-2 border-transparent py-1 pr-2 text-small text-ink-muted no-underline",
+	"hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-outline",
+	"aria-[current=location]:border-brand aria-[current=location]:font-bold aria-[current=location]:text-ink",
+	indent[depth],
+];
+const next = depth === 0 ? 1 : 2;
+---
+
+<ul class:list={["m-0 list-none p-0", depth === 0 && "border-l-2 border-rule"]}>
+	{entries.map((entry) => (
+		<li>
+			<a href={`#${entry.id}`} data-toc-link={entry.id} class:list={link}>
+				{entry.label}
+			</a>
+			{entry.children.length > 0 && (
+				<Astro.self entries={entry.children} depth={next} />
+			)}
+		</li>
+	))}
+</ul>

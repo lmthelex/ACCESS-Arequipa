@@ -385,6 +385,20 @@ export function checkColors(data: ManagementData): ValidationIssue[] {
 	);
 }
 
+/** VAL-DATA-14. The progress of every work package is between 0 and 100. */
+export function checkProgress(data: ManagementData): ValidationIssue[] {
+	return data.workPackages
+		.filter(
+			(workPackage) => workPackage.progress < 0 || workPackage.progress > 100,
+		)
+		.map((workPackage) => ({
+			file: dataFiles.workPackages,
+			entryId: workPackage.id,
+			rule: "VAL-DATA-14",
+			message: `progress ${workPackage.progress} is not between 0 and 100`,
+		}));
+}
+
 /** Runs every rule. VAL-DATA-1 runs on the raw lists, because loading drops duplicate IDs. */
 export function validateData(data: ManagementData): ValidationIssue[] {
 	return [
@@ -403,5 +417,6 @@ export function validateData(data: ManagementData): ValidationIssue[] {
 		...checkStartsAfterDependencies(data),
 		...checkWorkingDays(data),
 		...checkColors(data),
+		...checkProgress(data),
 	];
 }

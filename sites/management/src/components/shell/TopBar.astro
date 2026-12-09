@@ -1,0 +1,45 @@
+---
+/*
+ * The sticky top bar of the management documentation, across the full width
+ * above the left panel, in brand orange, a darker tone than the panel. The
+ * panel toggle sits at its left end, above the panel. Below md the
+ * documentation buttons move into the overlay panel.
+ */
+import LayoutSidebar from "@tabler/icons/outline/layout-sidebar.svg";
+import { docSections, withBase } from "../../lib/navigation";
+import { SidebarTrigger } from "../starwind/sidebar";
+import DocLink from "./DocLink.astro";
+---
+
+<header
+	class="sticky top-0 z-30 flex h-(--top-bar-height) shrink-0 items-center gap-2 bg-top-bar pr-4 pl-2 text-ink md:pr-8"
+>
+	<SidebarTrigger
+		class="size-10 text-ink hover:bg-top-bar-accent hover:text-ink focus-visible:ring-ink"
+		aria-label="Navigation panel"
+		aria-expanded="false"
+		data-panel-toggle
+	>
+		<LayoutSidebar slot="icon" class="size-6" aria-hidden="true" />
+	</SidebarTrigger>
+	<a
+		href={withBase("")}
+		class="flex items-center gap-3 rounded-sm px-1 text-ink no-underline focus-visible:outline-2 focus-visible:outline-ink"
+	>
+		<span
+			class="size-8 rounded-sm border-2 border-dashed border-ink"
+			title="Placeholder for the ACCESS logo"
+			aria-hidden="true"
+		></span>
+		<span class="font-display text-header font-black">ACCESS</span>
+	</a>
+	<nav aria-label="Documentation" class="ml-auto hidden h-full gap-6 md:flex">
+		{docSections.map((section) => (
+			<DocLink
+				section={section.id}
+				variant="bar"
+				current={section.id === "management"}
+			/>
+		))}
+	</nav>
+</header>

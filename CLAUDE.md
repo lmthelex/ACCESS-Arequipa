@@ -1,6 +1,6 @@
 # Instructions for Claude
 
-## Slides dev server
+## Sites dev server
 
 Start the dev server of a site in background mode, from its folder (for example `sites/management`).
 

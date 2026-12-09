@@ -43,6 +43,7 @@ export const workPackageSchema = z.strictObject({
 	start: date,
 	end: date,
 	deliverable: text,
+	progress: z.number(),
 	depends_on: z.array(text),
 });
 

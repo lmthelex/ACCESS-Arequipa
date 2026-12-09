@@ -1,0 +1,137 @@
+---
+/*
+ * The Schedule tab: one Gantt chart with every work package. The row labels
+ * are static markup beside the Gantt island. A package label shows the ID and
+ * the package sentence, which wraps when it does not fit, and every package
+ * row takes the height of the tallest label. The island measures the labels
+ * to set that height and draws its rows to match (data-gantt-labels and
+ * data-gantt-row). Until it runs, the labels stay on one line, truncated, so
+ * the rows still line up. Each label and each bar opens the WBS tab at the
+ * row of its package.
+ *
+ * The timeline has a scroll bar above it and one below it. The one above is a
+ * frame of the same width in the grid row over the chart
+ * (data-gantt-top-scroll), and the island keeps both frames in step.
+ */
+import Gantt from "../../components/schedule/Gantt.tsx";
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { getManagementData } from "../../lib/data";
+import { ganttMeasure, ganttRows, rem } from "../../lib/gantt";
+import { tabHref } from "../../lib/navigation";
+import { scheduleToc } from "../../lib/toc";
+
+const view = await getManagementData();
+const { timeline } = view;
+const rows = ganttRows(view.researchObjectives, view.engineeringObjectives);
+const rowStyle = `height: ${rem(ganttMeasure.rowHeight)}`;
+const packageRowStyle = `min-height: ${rem(ganttMeasure.rowHeight)}; height: var(--gantt-package-row, ${rem(ganttMeasure.rowHeight)})`;
+const chartWidth = rem(timeline.days * ganttMeasure.dayWidth);
+/* The label column and the chart share the columns of the content. */
+const chartColumns = "col-[span_2/-1] md:col-[span_5/-1] lg:col-[span_9/-1]";
+const swatch = "inline-block h-3 w-6 rounded-sm";
+---
+
+<DocsLayout tab="schedule" toc={scheduleToc(view)}>
+	<div
+		class="cell col-span-full -mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-small text-ink-muted"
+	>
+		<span class="font-semibold text-ink">
+			{timeline.startLabel} to {timeline.endLabel}
+		</span>
+		<span class="flex items-center gap-2">
+			<span aria-hidden="true" class:list={[swatch, "bg-research"]}></span>
+			Research
+		</span>
+		<span class="flex items-center gap-2">
+			<span aria-hidden="true" class:list={[swatch, "bg-engineering"]}></span>
+			Engineering
+		</span>
+		<span class="flex items-center gap-2">
+			<span aria-hidden="true" class="inline-block h-4 w-2 bg-rule/50"></span>
+			Weekend
+		</span>
+		<span class="flex items-center gap-2">
+			<span aria-hidden="true" class="inline-block h-4 w-0.5 bg-brand"></span>
+			Today
+		</span>
+		<span>
+			Hover or focus a bar for its details. Select a label or a bar to open it
+			in the WBS.
+		</span>
+	</div>
+
+	<div class="subgrid-2x col-span-full">
+		<div
+			class:list={[
+				"cell row-start-1 min-w-0 gutter-condensed overflow-x-auto overflow-y-hidden",
+				chartColumns,
+			]}
+			data-scroll-frame
+			data-gantt-top-scroll
+			aria-hidden="true"
+			tabindex="-1"
+		>
+			<div style={`width: ${chartWidth}; height: 1px`}></div>
+		</div>
+		<div
+			class="group/labels cell col-span-2 col-start-1 row-start-2 min-w-0 gutter-condensed md:col-span-3 lg:col-span-7"
+			data-gantt-labels
+		>
+			<div
+				class="flex items-end border-b-[1.5px] border-table pb-1.5 text-small font-bold"
+				style={`height: ${rem(ganttMeasure.axisHeight)}`}
+			>
+				Work packages
+			</div>
+			{rows.map((row) =>
+				row.kind === "branch" ? (
+					<h2
+						id={row.id}
+						class="m-0 flex items-center border-b-[0.5px] border-rule bg-rule/60 px-2 font-display text-label font-bold"
+						style={rowStyle}
+						data-gantt-row="branch"
+					>
+						{row.label}
+					</h2>
+				) : row.kind === "objective" ? (
+					<div
+						id={row.id}
+						class="flex items-center gap-2 border-b-[0.5px] border-rule bg-rule/25 px-2 target:bg-brand-soft/40"
+						style={rowStyle}
+						data-gantt-row="objective"
+					>
+						<span class="text-label font-bold text-row-label">{row.id}</span>
+						<span class="truncate text-small text-ink-muted">
+							{row.parentLabel}
+						</span>
+					</div>
+				) : (
+					<div
+						id={row.id}
+						class="flex items-center border-b-[0.5px] border-rule target:bg-brand-soft/40"
+						style={packageRowStyle}
+						data-gantt-row="package"
+					>
+						<a
+							href={tabHref("wbs", row.id)}
+							class="block min-w-0 truncate py-1 pr-2 pl-4 text-small text-ink no-underline outline-none group-data-measured/labels:whitespace-normal hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-outline"
+						>
+							<span class="font-bold text-row-label">{row.id}</span>{" "}
+							{row.package}
+						</a>
+					</div>
+				),
+			)}
+		</div>
+		<div
+			class:list={["cell row-start-2 min-w-0 gutter-condensed", chartColumns]}
+		>
+			<Gantt
+				client:load
+				rows={rows}
+				timeline={timeline}
+				wbsHref={tabHref("wbs")}
+			/>
+		</div>
+	</div>
+</DocsLayout>

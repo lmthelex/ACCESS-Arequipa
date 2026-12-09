@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+import { sheetTitle } from "./variants";
+
+type Props = HTMLAttributes<"h2">;
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<!-- biome-ignore lint/a11y/useHeadingContent: the content comes through the slot. -->
+<h2 class={sheetTitle({ class: className })} {...rest} data-slot="sheet-title">
+	<slot />
+</h2>

@@ -1,0 +1,209 @@
+---
+/*
+ * Copied from @starwind-ui/core 2.0.1 (MIT) and adapted: the server renders
+ * the state given by defaultOpen, so a collapsed panel does not flash open
+ * before the script runs, and the overlay below lg has a close toggle in its
+ * top left corner instead of the default close button.
+ */
+import LayoutSidebarLeftCollapse from "@tabler/icons/outline/layout-sidebar-left-collapse.svg";
+import type { HTMLAttributes } from "astro/types";
+
+import {
+	Sheet,
+	SheetClose,
+	SheetContent,
+	SheetDescription,
+	SheetHeader,
+	SheetTitle,
+} from "../sheet";
+
+import {
+	sidebar,
+	sidebarContainer,
+	sidebarGap,
+	sidebarInner,
+	sidebarMobileContent,
+} from "./variants";
+
+type Props = HTMLAttributes<"div"> & {
+	/**
+	 * The side of the viewport the sidebar appears on
+	 * @default "left"
+	 */
+	side?: "left" | "right";
+	/**
+	 * The visual variant of the sidebar
+	 * @default "sidebar"
+	 */
+	variant?: "sidebar" | "floating" | "inset";
+	/**
+	 * How the sidebar collapses
+	 * @default "offcanvas"
+	 */
+	collapsible?: "offcanvas" | "icon" | "none";
+	/**
+	 * The state the server renders, which must match the provider's defaultOpen
+	 * @default true
+	 */
+	defaultOpen?: boolean;
+	/** The accessible name of the overlay below lg. */
+	label?: string;
+};
+
+const {
+	side = "left",
+	variant = "sidebar",
+	collapsible = "offcanvas",
+	defaultOpen = true,
+	label = "Navigation",
+	class: className,
+	...rest
+} = Astro.props;
+
+const SIDEBAR_WIDTH_MOBILE = "16rem";
+---
+
+{/* Non-collapsible sidebar */}
+{collapsible === "none" ? (
+	<div
+		class:list={[
+			"bg-sidebar text-sidebar-foreground flex h-full w-(--sidebar-width) flex-col",
+			className,
+		]}
+		{...rest}
+		data-slot="sidebar"
+	>
+		<slot />
+	</div>
+) : (
+	<>
+		{/* Desktop sidebar */}
+		<div
+			class={sidebar({ class: className })}
+			data-state={defaultOpen ? "expanded" : "collapsed"}
+			data-collapsible={defaultOpen ? "" : collapsible}
+			data-collapsible-mode={collapsible}
+			data-variant={variant}
+			data-side={side}
+			data-slot="sidebar"
+		>
+			{/* Gap placeholder for layout */}
+			<div data-slot="sidebar-gap" class={sidebarGap({ variant })} />
+
+			{/* Fixed sidebar container */}
+			<div
+				class={sidebarContainer({ side, variant })}
+				{...rest}
+				data-slot="sidebar-container"
+			>
+				<div data-slot="sidebar-inner" class={sidebarInner({ variant })}>
+					<slot />
+				</div>
+			</div>
+		</div>
+
+		{/* Mobile sidebar (Sheet) */}
+		<Sheet class="lg:hidden" data-slot="sidebar-mobile">
+			<SheetContent
+				side={side}
+				class={sidebarMobileContent()}
+				style={{ "--sidebar-width": SIDEBAR_WIDTH_MOBILE }}
+			>
+				<SheetHeader class="sr-only">
+					<SheetTitle>{label}</SheetTitle>
+					<SheetDescription>The tabs of the site</SheetDescription>
+				</SheetHeader>
+				<div class="flex h-full w-full flex-col">
+					<div class="flex h-(--top-bar-height) shrink-0 items-center px-2">
+						<SheetClose
+							class="flex size-10 items-center justify-center rounded-md text-sidebar-foreground ring-sidebar-outline outline-hidden hover:bg-sidebar-accent focus-visible:ring-2"
+							aria-label={`Close the ${label.toLowerCase()}`}
+						>
+							<LayoutSidebarLeftCollapse class="size-6" aria-hidden="true" />
+						</SheetClose>
+					</div>
+					<slot />
+				</div>
+			</SheetContent>
+		</Sheet>
+	</>
+)}
+
+<script>
+class SidebarHandler {
+	private sidebar: HTMLElement;
+	private provider: HTMLElement;
+	private collapsibleMode: string;
+	private boundUpdateState: () => void;
+
+	constructor(sidebar: HTMLElement, provider: HTMLElement) {
+		this.sidebar = sidebar;
+		this.provider = provider;
+		this.collapsibleMode = sidebar.dataset.collapsibleMode || "offcanvas";
+		sidebar.dataset.collapsibleMode = this.collapsibleMode;
+
+		this.boundUpdateState = this.updateState.bind(this);
+		this.init();
+	}
+
+	private init() {
+		this.updateState();
+		this.provider.addEventListener("sidebar:change", this.boundUpdateState);
+		this.provider.addEventListener(
+			"sidebar:mobile-change",
+			this.boundUpdateState,
+		);
+	}
+
+	private updateState() {
+		const state = this.provider.getAttribute("data-state") || "expanded";
+		this.sidebar.setAttribute("data-state", state);
+
+		if (state === "collapsed") {
+			this.sidebar.setAttribute("data-collapsible", this.collapsibleMode);
+		} else {
+			this.sidebar.setAttribute("data-collapsible", "");
+		}
+
+		this.syncSidebarMenuTooltips();
+	}
+
+	private syncSidebarMenuTooltips() {
+		const hasEnabledSidebar = Array.from(
+			document.querySelectorAll<HTMLElement>(
+				'[data-slot="sidebar"][data-collapsible-mode="icon"][data-state="collapsed"]',
+			),
+		).some((sidebar) => getComputedStyle(sidebar).display !== "none");
+
+		if (hasEnabledSidebar) {
+			document.documentElement.setAttribute(
+				"data-starwind-sidebar-tooltips",
+				"enabled",
+			);
+		} else {
+			document.documentElement.removeAttribute(
+				"data-starwind-sidebar-tooltips",
+			);
+		}
+	}
+}
+
+const sidebarInstances = new WeakMap<HTMLElement, SidebarHandler>();
+
+const setupSidebars = () => {
+	document
+		.querySelectorAll<HTMLElement>('[data-slot="sidebar"]')
+		.forEach((sidebar) => {
+			if (sidebarInstances.has(sidebar)) return;
+			const provider = sidebar.closest<HTMLElement>(
+				'[data-slot="sidebar-provider"]',
+			);
+			if (!provider) return;
+			sidebarInstances.set(sidebar, new SidebarHandler(sidebar, provider));
+		});
+};
+
+setupSidebars();
+document.addEventListener("astro:after-swap", setupSidebars);
+document.addEventListener("starwind:init", setupSidebars);
+</script>

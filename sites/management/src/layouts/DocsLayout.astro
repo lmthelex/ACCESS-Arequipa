@@ -1,0 +1,91 @@
+---
+/*
+ * The shell of the management documentation: the full-width top bar, the left
+ * panel, the content on the 2x Grid, and at lg and above the table of
+ * contents in a column against the right edge of the window, which sticks
+ * under the top bar. Below lg the table of contents becomes a sticky bar.
+ *
+ * SidebarInset renders the main element. Pages fill the content region with
+ * cells and subgrids of every column of the grid: 4 at sm, 8 at md and 16 at
+ * lg and above.
+ */
+
+import SidePanel from "../components/shell/SidePanel.astro";
+import TableOfContents from "../components/shell/TableOfContents.astro";
+import TopBar from "../components/shell/TopBar.astro";
+import {
+	Breadcrumb,
+	BreadcrumbItem,
+	BreadcrumbLink,
+	BreadcrumbList,
+	BreadcrumbPage,
+	BreadcrumbSeparator,
+} from "../components/starwind/breadcrumb";
+import { SidebarInset, SidebarProvider } from "../components/starwind/sidebar";
+import {
+	docSectionHref,
+	docSections,
+	type TabId,
+	tabs,
+	withBase,
+} from "../lib/navigation";
+import type { TocEntry } from "../lib/toc";
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+	tab: TabId;
+	toc: TocEntry[];
+}
+
+const { tab, toc } = Astro.props;
+const label = tabs.find((entry) => entry.id === tab)?.label ?? "";
+const section = docSections[0];
+---
+
+<BaseLayout title={`${label} · ACCESS Arequipa management documentation`}>
+	<SidebarProvider class="flex-col">
+		<TopBar />
+		<div class="flex flex-1">
+			<SidePanel current={tab} />
+			<SidebarInset>
+				<TableOfContents entries={toc} variant="bar" />
+				<div class="flex flex-1 items-start">
+					<div class="grid-2x min-w-0 flex-1 pt-6 pb-24">
+						<div class="subgrid-2x col-span-full content-start gap-y-8">
+							<Breadcrumb class="cell col-span-full">
+								<BreadcrumbList class="m-0 list-none p-0 text-small">
+									<BreadcrumbItem>
+										<BreadcrumbLink href={withBase("")}>ACCESS</BreadcrumbLink>
+									</BreadcrumbItem>
+									<BreadcrumbSeparator />
+									<BreadcrumbItem>
+										<BreadcrumbLink href={docSectionHref(section.id)}>
+											{section.label}
+										</BreadcrumbLink>
+									</BreadcrumbItem>
+									<BreadcrumbSeparator />
+									<BreadcrumbItem>
+										<BreadcrumbPage>{label}</BreadcrumbPage>
+									</BreadcrumbItem>
+								</BreadcrumbList>
+							</Breadcrumb>
+							<h1
+								id={tab}
+								class="cell col-span-full -mt-4 font-display text-title font-black"
+							>
+								{label}
+							</h1>
+							<slot />
+						</div>
+					</div>
+					<aside
+						class="sticky top-(--top-bar-height) hidden h-[calc(100svh-var(--top-bar-height))] w-56 shrink-0 overflow-y-auto border-l border-rule py-6 pr-2 pl-4 lg:block"
+						data-toc-scroll
+					>
+						<TableOfContents entries={toc} variant="column" />
+					</aside>
+				</div>
+			</SidebarInset>
+		</div>
+	</SidebarProvider>
+</BaseLayout>

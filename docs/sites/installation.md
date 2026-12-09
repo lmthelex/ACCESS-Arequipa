@@ -48,7 +48,7 @@ Run every command in this guide from `sites/management`. Install the packages wi
 bun install --frozen-lockfile
 ```
 
-This installs exactly the versions recorded in `bun.lock`, so everyone gets the same versions. The install fails if `package.json` no longer matches `bun.lock`, instead of changing the lockfile without notice.
+This installs exactly the versions recorded in `bun.lock`, so everyone gets the same versions. The install fails if `package.json` does not match `bun.lock`, instead of changing the lockfile without notice.
 
 To add a package on purpose, use `bun add`. It updates both `package.json` and `bun.lock`, and both files are committed together.
 
@@ -87,12 +87,12 @@ cp .env.example .env
 The file sets two variables.
 
 ```dotenv
-SLIDE_PORT=4321
-SLIDE_RESOLUTION=1920x1080
+SITE_PORT=4321
+SITE_BASE=/
 ```
 
-`sites/management/astro.config.mjs` reads this file with Vite's `loadEnv()` helper, pointed at the repository root.
+`sites/management/astro.config.mjs` reads this file with Vite's `loadEnv()` helper, pointed at the repository root. A variable set in the shell takes precedence over the same variable in the file.
 
-`SLIDE_PORT` is the port of the dev server and the preview server. The config passes it to Astro's `server.port` option, which both `astro dev` and `astro preview` use. If `SLIDE_PORT` is missing or is not a valid port, the dev server and the build stop with an error. If the port is already in use, Astro tries the next free port and prints the one it chose.
+`SITE_PORT` is the port of the dev server and the preview server. The config passes it to Astro's `server.port` option, which both `astro dev` and `astro preview` use. If `SITE_PORT` is missing or is not a valid port, the dev server and the build stop with an error. If the port is already in use, Astro tries the next free port and prints the one it chose.
 
-`SLIDE_RESOLUTION` is the size of the slide canvas in pixels, written as `<width>x<height>`. It must have a 16 by 9 aspect ratio. If it is missing or invalid, the dev server and the build stop with an error.
+`SITE_BASE` is the path the site is served under, which Astro adds to every link through its `base` option. Keep it at `/` on your machine, so the site is served at the root. It must start and end with `/`. If it is missing or invalid, the dev server and the build stop with an error. On GitHub Pages the site is served under the path of the repository, which the deploy workflow sets, as [deploy.md](deploy.md#the-base-path-site_base) explains.

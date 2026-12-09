@@ -23,13 +23,14 @@ A push to a branch other than `main` deploys nothing, so a broken change shows u
 The workflow has two jobs, `build` and `deploy`. The `build` job runs these steps in `sites/management`:
 
 1. **Configure Pages.** `actions/configure-pages` reads the Pages settings of the repository and gives the path the site is served under.
-2. **Install Node and Bun.** It installs Node 24, which the site requires, and Bun 1.4.5.
-3. **Install the packages.** It runs `bun install --frozen-lockfile`.
-4. **Check the code and the data.** It runs `bun run check`, which covers type checking, Biome, the data validation and the tests.
-5. **Install the browser of the layout check.** It runs `bunx playwright install --with-deps chromium`, which also installs the system libraries that Chromium needs.
-6. **Build and check the layout.** It runs `bun run check:layout`, which builds the site into `dist/management` under the path of step 1, then checks every slide in the browser.
-7. **Keep the layout screenshots.** It attaches the screenshots in `dist/layout` to the run, even when a check fails. They can be downloaded from the run page in the Actions tab.
-8. **Upload the site.** On `main` only, it uploads `dist/management` for GitHub Pages.
+2. **Set the base path.** It writes that path, followed by `/`, to the environment of the job as `SITE_BASE`, for every step that follows.
+3. **Install Node and Bun.** It installs Node 24, which the site requires, and Bun 1.4.5.
+4. **Install the packages.** It runs `bun install --frozen-lockfile`.
+5. **Check the code and the data.** It runs `bun run check`, which covers type checking, Biome, the data validation and the tests.
+6. **Install the browser of the layout check.** It runs `bunx playwright install --with-deps chromium`, which also installs the system libraries that Chromium needs.
+7. **Build and check the layout.** It runs `bun run check:layout`, which builds the site into `dist/management` under the path of step 2, then checks every page in the browser at five window widths.
+8. **Keep the layout screenshots.** It attaches the screenshots in `dist/layout` to the run, even when a check fails. They can be downloaded from the run page in the Actions tab.
+9. **Upload the site.** On `main` only, it uploads `dist/management` for GitHub Pages.
 
 The `deploy` job runs on `main` only, after the `build` job succeeds. It publishes the uploaded site with `actions/deploy-pages`, and the run page shows the address of the site.
 
@@ -39,20 +40,19 @@ The `.env` file is not in git, so the workflow sets the variables of the build i
 
 | Variable | Value in the workflow | Purpose |
 |----------|-----------------------|---------|
-| `SLIDE_PORT` | `4321` | Required by `astro.config.mjs`, although the build serves nothing |
-| `SLIDE_RESOLUTION` | `1920x1080` | The size of the slide canvas, as in [installation.md](installation.md#set-the-environment-variables) |
-| `SITE_BASE` | The path from Configure Pages, followed by `/` | The path the site is served under |
+| `SITE_PORT` | `4321` | Required by `astro.config.mjs`, although the build serves nothing |
+| `SITE_BASE` | The path from Configure Pages, followed by `/`, set in step 2 | The path the site is served under |
 
 ## The base path (`SITE_BASE`)
 
 A GitHub Pages site of a repository is served under the name of the repository, as in `lmthelex.github.io/ACCESS-Arequipa/`, and not at the root of its domain. Every link of the site must start with that path, called the base path. Astro adds it to the links it generates through its `base` option.
 
-`astro.config.mjs` reads the base path from the `SITE_BASE` variable, like the other variables of the site. The rules of `SITE_BASE` are these:
+`astro.config.mjs` reads the base path from the `SITE_BASE` variable of the `.env` file, like `SITE_PORT`. The rules of `SITE_BASE` are these:
 
-1. It is optional. Without it, the base path is `/`, so the dev server, the preview server and local builds serve the site at the root, as before.
-2. It must start and end with `/`, as in `/ACCESS-Arequipa/`. Otherwise the dev server and the build stop with an error.
-3. The workflow sets it from the output of Configure Pages, which is `/ACCESS-Arequipa` for this repository. If the site ever moves to a custom domain, that output becomes empty, and the base path becomes `/` without any change to the code.
-4. Links in the code never start with a bare `/`. They go through `withBase()` from `src/lib/tabs.ts`, as the tab links and the favicon do, so they work under any base path.
+1. It is required, and `.env.example` sets it to `/`, so the dev server, the preview server and local builds serve the site at the root.
+2. It must start and end with `/`, as in `/` or `/ACCESS-Arequipa/`. If it is missing or does not, the dev server and the build stop with an error.
+3. A `SITE_BASE` set in the shell takes precedence over the one in `.env`. The workflow has no `.env` file and sets it from the output of Configure Pages, which is `/ACCESS-Arequipa` for this repository. If the site moves to a custom domain, that output becomes empty, and the base path becomes `/` without any change to the code.
+4. Links in the code never start with a bare `/`. They go through `withBase()` or `tabHref()` from `src/lib/navigation.ts`, as the tab links and the favicon do, so they work under any base path.
 5. The layout check reads `SITE_BASE` too, and serves and visits the build under the same path. The check in the workflow therefore tests the same build that is deployed.
 
 To build and check the site under the base path of GitHub Pages on your machine, run this from `sites/management`.
@@ -61,11 +61,11 @@ To build and check the site under the base path of GitHub Pages on your machine,
 SITE_BASE=/ACCESS-Arequipa/ bun run check:layout
 ```
 
-The build in `dist/management` then has the base path in every link. Build again without `SITE_BASE` before you preview the site locally.
+The value on the command line applies to that command only. The build in `dist/management` then has the base path in every link. Run `bun run build` again, which takes `/` from `.env`, before you preview the site locally.
 
 ## Settings on GitHub
 
-GitHub Pages needs one setting in the repository, which is already done. In Settings, under Pages, the source is GitHub Actions. GitHub then creates the `github-pages` environment that the `deploy` job uses.
+GitHub Pages needs one setting in the repository. In Settings, under Pages, the source is GitHub Actions. With it, GitHub creates the `github-pages` environment that the `deploy` job uses.
 
 The workflow asks for three permissions: reading the repository, writing to Pages, and an identity token that proves to Pages that the deployment comes from this repository.
 
@@ -73,4 +73,4 @@ The workflow asks for three permissions: reading the repository, writing to Page
 
 1. The actions in the workflow are pinned to major versions, such as `actions/deploy-pages@v4`. GitHub occasionally retires old major versions, and the workflow must then move to the newer ones.
 2. The workflow installs Node 24 and Bun 1.4.5 by version. When the project changes either version, the workflow must change with it.
-3. A link written with a bare `/` works locally but breaks on GitHub Pages. The layout check in the workflow runs under the base path and fails when a style, script, image or font of a page does not load, so it catches such a link before the deployment. It cannot catch a broken favicon, because the browser of the check never loads the favicon, and it catches a broken link to another page only when it visits that page.
+3. A link written with a bare `/` works locally but breaks on GitHub Pages. The layout check in the workflow runs under the base path. It fails when a style, script, image or font of a page does not load, and when a link of a page leads to a page or an element that does not exist, so it catches such a link before the deployment. It cannot catch a broken favicon, because the browser of the check never loads the favicon.

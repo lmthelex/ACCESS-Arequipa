@@ -10,7 +10,7 @@ The digital twin will replicate the real-world operating conditions of a diesel 
 
 ## Management site index
 
-The management site lives in `sites/management`. Its documentation is in `docs/sites`.
+The management site lives in `sites/management`. It opens on a welcome page that leads to the management documentation at `/management/`, with the tabs Methodology, Generalities, WBS and Schedule. Its documentation is in `docs/sites`.
 
 | Document | Content |
 |----------|---------|

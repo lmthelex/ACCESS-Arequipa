@@ -13,32 +13,24 @@ if (nodeMajor !== 24) {
 	);
 }
 
-// The port lives in the .env file at the repository root.
+// The port and the base path live in the .env file at the repository root. A
+// variable set in the shell, as the deploy workflow sets SITE_BASE, takes
+// precedence over the file.
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 const env = loadEnv(process.env.NODE_ENV ?? "development", repoRoot, "");
-const port = Number(env.SLIDE_PORT);
+const port = Number(env.SITE_PORT);
 if (!Number.isInteger(port) || port <= 0) {
 	throw new Error(
-		"SLIDE_PORT is missing or invalid. Copy .env.example to .env at the repository root.",
+		"SITE_PORT is missing or invalid. Copy .env.example to .env at the repository root.",
 	);
 }
 
-// The slide canvas size, as <width>x<height> in pixels, with a 16 by 9 aspect ratio.
-const resolution = /^(\d+)x(\d+)$/.exec(env.SLIDE_RESOLUTION ?? "");
-const slideWidth = Number(resolution?.[1]);
-const slideHeight = Number(resolution?.[2]);
-if (!resolution || slideWidth <= 0 || slideWidth * 9 !== slideHeight * 16) {
-	throw new Error(
-		"SLIDE_RESOLUTION is missing or invalid. Use <width>x<height> with a 16 by 9 aspect ratio, such as 1920x1080.",
-	);
-}
-
-// The path the site is served under. It is / everywhere except on GitHub Pages,
-// where the deploy workflow sets it to the repository path, such as /ACCESS-Arequipa/.
-const base = env.SITE_BASE || "/";
+// The path the site is served under: / on a local machine, and on GitHub Pages
+// the path of the repository, such as /ACCESS-Arequipa/, set by the workflow.
+const base = env.SITE_BASE ?? "";
 if (!base.startsWith("/") || !base.endsWith("/")) {
 	throw new Error(
-		"SITE_BASE must start and end with /, such as /ACCESS-Arequipa/.",
+		"SITE_BASE is missing or invalid. It must start and end with /, such as / or /ACCESS-Arequipa/. Copy .env.example to .env at the repository root.",
 	);
 }
 
@@ -47,15 +39,10 @@ export default defineConfig({
 	base,
 	outDir: fileURLToPath(new URL("../../dist/management", import.meta.url)),
 	server: { port },
-	// The dev toolbar would cover the bottom of the slides.
+	// The dev toolbar would cover the bottom of the pages.
 	devToolbar: { enabled: false },
 	integrations: [react()],
 	vite: {
 		plugins: [tailwindcss()],
-		// The canvas size reaches the code only through src/lib/canvas.ts.
-		define: {
-			"import.meta.env.SLIDE_WIDTH": JSON.stringify(slideWidth),
-			"import.meta.env.SLIDE_HEIGHT": JSON.stringify(slideHeight),
-		},
 	},
 });

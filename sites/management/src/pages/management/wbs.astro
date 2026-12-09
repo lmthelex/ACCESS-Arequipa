@@ -1,0 +1,45 @@
+---
+/*
+ * The WBS tab. For each objective, in the order of the data files, it shows
+ * the objective in the same rectangle as the Generalities tab, then the table
+ * of its work packages, indented one column. The research questions are not
+ * shown, but the objectives of each question sit in a block with the ID of
+ * the question, so the table of contents keeps an entry for each question.
+ */
+import ObjectiveWorkPackages from "../../components/wbs/ObjectiveWorkPackages.astro";
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { getManagementData } from "../../lib/data";
+import { branchLabels } from "../../lib/gantt";
+import { wbsToc } from "../../lib/toc";
+
+const view = await getManagementData();
+const title = "cell col-span-full m-0 font-display text-subtitle font-bold";
+---
+
+<DocsLayout tab="wbs" toc={wbsToc(view)}>
+	<section
+		id="research"
+		aria-labelledby="research-title"
+		class="subgrid-2x col-span-full gap-y-6"
+	>
+		<h2 id="research-title" class={title}>{branchLabels.research}</h2>
+		{view.researchQuestions.map((question) => (
+			<div id={question.id} class="subgrid-2x col-span-full gap-y-6">
+				{question.objectives.map((objective) => (
+					<ObjectiveWorkPackages objective={objective} />
+				))}
+			</div>
+		))}
+	</section>
+
+	<section
+		id="engineering"
+		aria-labelledby="engineering-title"
+		class="subgrid-2x col-span-full gap-y-6"
+	>
+		<h2 id="engineering-title" class={title}>{branchLabels.engineering}</h2>
+		{view.engineeringObjectives.map((objective) => (
+			<ObjectiveWorkPackages objective={objective} />
+		))}
+	</section>
+</DocsLayout>

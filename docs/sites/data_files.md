@@ -137,6 +137,7 @@ Each work package serves exactly one objective, named in its `objective` field. 
   start: 14-01-2027
   end: 20-01-2027  # 5 days, 25 h
   deliverable: "..."
+  progress: 40
   depends_on: [WP-R1.1.1, WP-R1.2.3]
 ```
 
@@ -151,6 +152,7 @@ ID pattern is `WP-R<q>.<o>.<w>` for research packages, for example `WP-R1.2.3`, 
 | `start` | date | yes | First working day of the package |
 | `end` | date | yes | Last working day of the package |
 | `deliverable` | string | yes | What the package produces |
+| `progress` | number | yes | Percent of the package done, from 0 to 100. Decimals are allowed. Every package starts at 0 |
 | `depends_on` | list of strings | yes | IDs of the work packages that must end first, or `[]` if none |
 
 ## Validation rules
@@ -172,4 +174,5 @@ Every field has the type given in its file's table, and every required field is 
 | `VAL-DATA-11` | Every work package starts after each of its dependencies ends. Its `start` is later than the `end` of every package in its `depends_on`. |
 | `VAL-DATA-12` | The `start` and `end` of every work package fall on a working day, Monday to Friday. |
 | `VAL-DATA-13` | Every `color` in research objectives, engineering objectives and work packages is `green`, `yellow` or `red`. |
+| `VAL-DATA-14` | The `progress` of every work package is between 0 and 100, both included. |
 

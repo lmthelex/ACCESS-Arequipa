@@ -8,37 +8,25 @@ interface Props {
 
 const { color } = Astro.props;
 
-/** The text label keeps the badge readable without relying on color, as data_files.md defines it. */
-const levels = {
-	green: {
-		label: confidenceLabels.green,
-		dot: "bg-confidence-high",
-		text: "text-confidence-high",
-	},
-	yellow: {
-		label: confidenceLabels.yellow,
-		dot: "bg-confidence-medium",
-		text: "text-ink",
-	},
-	red: {
-		label: confidenceLabels.red,
-		dot: "bg-confidence-low",
-		text: "text-confidence-low",
-	},
+/*
+ * The colour sits in the dot and the text stays dark, so the label reads on
+ * its own and passes the contrast minimum, as data_files.md asks.
+ */
+const dots = {
+	green: "bg-confidence-high",
+	yellow: "bg-confidence-medium",
+	red: "bg-confidence-low",
 } as const;
-const level = levels[color];
+const label = confidenceLabels[color];
 ---
 
 <span
-	class:list={[
-		"inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-(--color-rule) bg-page px-2 py-0.5 text-small font-semibold leading-none",
-		level.text,
-	]}
-	title={`${level.label} confidence`}
+	class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-rule bg-page px-2 py-0.5 text-small leading-none font-semibold whitespace-nowrap text-ink"
+	title={`${label} confidence`}
 >
 	<span
-		class:list={["size-2 rounded-full", level.dot]}
+		class:list={["size-2.5 rounded-full", dots[color]]}
 		aria-hidden="true"
 	></span>
-	{level.label}
+	{label}<span class="sr-only"> confidence</span>
 </span>

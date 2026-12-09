@@ -1,0 +1,79 @@
+---
+/*
+ * One item of the plan in a rectangle: the general objective, a research
+ * question, or a research or engineering objective. It shows the ID, the
+ * statement and, for objectives, the confidence. Its HTML id is the data ID,
+ * so links can point at it. With href, the whole rectangle opens the link.
+ */
+import type { Branch, Confidence } from "../../lib/data";
+import ConfidenceBadge from "./ConfidenceBadge.astro";
+
+interface Props {
+	/** The data ID, such as RO1.2, also used as the HTML id. */
+	id: string;
+	statement: string;
+	/** Text shown after the ID, such as "General objective". */
+	title?: string;
+	/** The id of the heading, for a section that is labelled by it. */
+	headingId?: string;
+	/** The level of the heading that holds the ID. */
+	level: 2 | 3 | 4;
+	color?: Confidence;
+	/** The branch colours the left edge. Without it, the edge is dark. */
+	branch?: Branch;
+	href?: string;
+	/** Hidden text that completes the link name, such as "in the WBS". */
+	linkHint?: string;
+}
+
+const {
+	id,
+	statement,
+	title,
+	headingId,
+	level,
+	color,
+	branch,
+	href,
+	linkHint,
+} = Astro.props;
+const Heading = `h${level}` as const;
+const edge = {
+	research: "border-l-research",
+	engineering: "border-l-engineering",
+} as const;
+---
+
+<article
+	id={id}
+	class:list={[
+		"group/card relative rounded-box border border-l-4 border-rule bg-page px-4 py-3",
+		"target:outline-2 target:outline-offset-2 target:outline-brand",
+		branch === undefined ? "border-l-ink" : edge[branch],
+		href !== undefined &&
+			"hover:bg-surface has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-outline",
+	]}
+>
+	<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+		<Heading id={headingId} class="m-0 text-label font-bold">
+			{href === undefined ? (
+				<span class="text-row-label">{id}</span>
+			) : (
+				<a
+					href={href}
+					class="text-row-label underline-offset-4 outline-none group-hover/card:underline after:absolute after:inset-0"
+				>
+					{id}
+					{linkHint !== undefined && <span class="sr-only"> {linkHint}</span>}
+				</a>
+			)}
+			{title !== undefined && <span class="ml-2 text-ink">{title}</span>}
+		</Heading>
+		{color !== undefined && (
+			<span class="ml-auto">
+				<ConfidenceBadge color={color} />
+			</span>
+		)}
+	</div>
+	<p class="m-0 mt-2 text-body">{statement}</p>
+</article>

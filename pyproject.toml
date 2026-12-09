@@ -20,7 +20,7 @@ install.sequence  = [
 ]
 install.cwd       = "sites/management"
 
-dev.help          = "Start the dev server on the port set by SLIDE_PORT"
+dev.help          = "Start the dev server on the port set by SITE_PORT"
 dev.cmd           = "bun run dev"
 dev.cwd           = "sites/management"
 
@@ -40,6 +40,6 @@ check.help        = "Run type checking, Biome, the data validation and the tests
 check.cmd         = "bun run check"
 check.cwd         = "sites/management"
 
-check-layout.help = "Build the site and check the layout of every slide in a browser"
+check-layout.help = "Build the site and check the layout of every page in a browser"
 check-layout.cmd  = "bun run check:layout"
 check-layout.cwd  = "sites/management"

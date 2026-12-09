@@ -1,0 +1,24 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+import { dialogTitle } from "./variants";
+
+type Props = Omit<HTMLAttributes<"h2">, "id"> & {
+	/**
+	 * The content to be rendered inside the dialog title
+	 */
+
+	children?: unknown;
+};
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<!-- biome-ignore lint/a11y/useHeadingContent: the content comes through the slot. -->
+<h2
+	class={dialogTitle({ class: className })}
+	{...rest}
+	data-slot="dialog-title"
+>
+	<slot />
+</h2>

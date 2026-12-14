@@ -27,7 +27,7 @@ data/experiments/abexa_characterization/
 │   ├── har/               # One HAR file per panel, named <panel_name>.har
 │   └── panels.md          # Inventory of the panels of the platform
 └── outputs/
-    ├── field_classes.yaml # Class of every field, confirmed by hand
+    ├── field_classes.toml # Class of every field, confirmed by hand
     ├── report.md          # Data sources, fields, comparison between panels and timing
     └── validation.md      # Validation of every HAR file
 ```
@@ -58,9 +58,9 @@ The responses can hold personal data, such as driver names, identity document nu
 
 The experiment generates three files in `outputs/`:
 
-- `validation.md` states, for every HAR file, whether it is a valid HAR file, whether the responses keep their bodies, whether any cookie, authorization header, token in an address or credential field remains, which response formats it holds, and how many WebSocket messages it records.
-- `report.md` holds the data sources found, the panels that use each one, the fields of every source with type, share of empty values and value pattern, the comparison between panels, the timing of position records, and the data sources that the scripts of the platform reference but no panel calls.
-- `field_classes.yaml` holds one entry per field found, with its data source, its class and a status that is proposed or confirmed. The analysis adds each new field with a proposed class and never overwrites an existing entry, so the classes confirmed by hand persist across runs.
+- `validation.md` states, for every HAR file, whether it passes, how many requests and data responses it holds, which response formats it holds, and how many WebSocket connections and messages it records. A HAR file fails when it is not a valid HAR file, when a response lacks its body, or when it keeps a cookie, an authorization header or a login credential. The tokens that the platform sends in addresses, headers, response bodies or WebSocket messages raise warnings, since every recording holds them.
+- `report.md` holds the data sources found, the panels that use each one, the fields of every source with type, share of empty values and value pattern, the comparison between panels, the timing of position records, and the data sources and dispatch values that the scripts of the platform reference but no panel calls.
+- `field_classes.toml` holds one entry per field found, with its data source, its class and a status that is proposed or confirmed. The analysis proposes a class from the name, the type and the values of the field, and leaves the class empty when no rule matches. It adds each new field and never overwrites an existing entry, so the classes confirmed by hand persist across runs. The file is TOML because the standard library of Python reads it and the experiment declares no dependencies.
 
 The table below lists the classes of the fields.
 
@@ -108,8 +108,8 @@ A person opens every panel of the platform while the browser records its network
    4. It infers the fields of every data source, with type, share of empty values, value pattern and timestamp format.
    5. It compares the panels. Panels that call the same data source share it. Position records from different sources are matched on vehicle and timestamp, and each pair of sources is classified as identical, subset, transformed, derived or independent.
    6. It measures the interval between consecutive position records of each vehicle, and the format and offset of the timestamps.
-   7. It scans the scripts of the platform for references to data sources that no HAR file records.
-   8. It replaces the value of every field classed as personal, or that looks personal by name or value pattern, with its type and pattern.
+   7. It scans the scripts of the platform for references to data sources that no HAR file records, and for values of the dispatch parameters that no call uses.
+   8. It hides the values of every secret, such as a token, of every field classed as personal or proposed as personal, and of every field that shares a distinctive value with a hidden field. The report shows the type and the pattern of a hidden field, and shows an example value of any other field only when the example holds no word.
 4. Run the analysis task on the pilot HAR file with `--panel <panel_name>`, and review the structure of the report.
 
 ### Phase 4. Full recording
@@ -122,7 +122,7 @@ A person opens every panel of the platform while the browser records its network
 ### Phase 5. Analysis and classification
 
 1. Run the analysis task on all HAR files.
-2. Review `outputs/field_classes.yaml`. Confirm or correct the class of every proposed field, starting with the fields proposed as personal, and set its status to confirmed.
+2. Review `outputs/field_classes.toml`. Confirm or correct the class of every proposed field, starting with the fields proposed as personal, fill the empty classes, and set its status to confirmed.
 3. Run the analysis task again, so the report applies the confirmed classes.
 
 ### Phase 6. Results
@@ -136,8 +136,8 @@ The tasks run from the root of the repository, in the order of the table.
 
 | Order | Command | Action |
 | --- | --- | --- |
-| 1 | `uv run poe abexa_characterization_validate` | Validates the HAR files and writes `outputs/validation.md`. It exits with an error when any HAR file fails |
-| 2 | `uv run poe abexa_characterization_analyze` | Analyzes the HAR files and the exports, updates `outputs/field_classes.yaml` and writes `outputs/report.md`. It exits with an error when the report contains a value of a field classed as personal |
+| 1 | `uv run poe abexa_characterization_validate` | Validates the HAR files and writes `outputs/validation.md`. It exits with an error when any HAR file fails, and not on warnings |
+| 2 | `uv run poe abexa_characterization_analyze` | Analyzes the HAR files and the exports, updates `outputs/field_classes.toml` and writes `outputs/report.md`. It exits with an error when a value that the report shows holds a value of a hidden field, and hides that value in the report |
 
 Both tasks take the parameters below.
 

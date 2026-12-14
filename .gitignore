@@ -11,6 +11,5 @@ dist
 !.env.example
 
 # Data
-data/experiments/
-*.har
+data/experiments/abexa_characterization
 data/platform

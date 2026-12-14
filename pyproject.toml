@@ -98,4 +98,9 @@ check-layout.cwd  = "sites/management"
 heading = "Experiments"
 
 [tool.poe.groups.experiments.tasks]
+abexa_characterization_validate.help = "Validate the HAR files of the Abexa characterization and write the validation"
+abexa_characterization_validate.cmd  = "python src/experiments/abexa_characterization/validate.py"
+
+abexa_characterization_analyze.help  = "Analyze the HAR files and exports of the Abexa characterization and write the report"
+abexa_characterization_analyze.cmd   = "python src/experiments/abexa_characterization/analyze.py"
 

@@ -22,7 +22,7 @@ ACCESS-Arequipa/
 ├── CLAUDE.md           # Instructions for Claude
 ├── LICENSE
 ├── README.md
-├── pyproject.toml      # uv project definition and the Poe tasks
+├── pyproject.toml      # uv project definition, the Poe tasks, and the settings of Ruff and Pyright
 └── uv.lock
 ```
 
@@ -66,7 +66,8 @@ docs/
 ├── general/
 │   ├── repository_layout.md     # This document
 │   └── experiment_template.md   # Template of every experiment document
-├── platform/                    # Documents of the platform (empty)
+├── platform/
+│   └── coding_standards.md      # Rules for the Python code of the platform and the experiments
 └── sites/
     ├── installation.md          # Tools and environment variables
     ├── tech_stack.md            # Tools, commands and data flow of the site

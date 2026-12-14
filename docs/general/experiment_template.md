@@ -72,3 +72,12 @@ heading = "Experiments"
 ```
 
 A task runs from the repository root with `uv run poe <name>_<script>`, and `uv run poe` alone lists every task. The Execution section of the document names the tasks to run, in order, and documents their parameters.
+
+Python puts the folder of a script first on its import path, so a script imports the other modules of its experiment by their names alone. Pyright resolves those imports only when the code folder of the experiment is one of its execution environments, in the `[tool.pyright]` section of `pyproject.toml`.
+
+```toml
+[tool.pyright]
+executionEnvironments = [
+    { root = "src/experiments/<name>" },
+]
+```

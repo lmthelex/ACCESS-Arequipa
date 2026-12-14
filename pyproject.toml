@@ -43,3 +43,9 @@ check.cwd         = "sites/management"
 check-layout.help = "Build the site and check the layout of every page in a browser"
 check-layout.cmd  = "bun run check:layout"
 check-layout.cwd  = "sites/management"
+
+[tool.poe.groups.experiments]
+heading = "Experiments"
+
+[tool.poe.groups.experiments.tasks]
+

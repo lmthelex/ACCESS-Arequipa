@@ -8,6 +8,15 @@ This project aims to develop a digital twin of a public transportation bus fleet
 
 The digital twin will replicate the real-world operating conditions of a diesel bus fleet, using historical and monitored operational data as the foundation for a simulation environment based on Eclipse SUMO.
 
+## General documentation index
+
+The documents that apply to the whole repository are in `docs/general`.
+
+| Document | Content |
+|----------|---------|
+| [repository_layout.md](docs/general/repository_layout.md) | The folder layout of the repository, from the top level to the inside of each folder |
+| [experiment_template.md](docs/general/experiment_template.md) | The template of the experiment documents, its sections, and how the scripts of an experiment run |
+
 ## Management site index
 
 The management site lives in `sites/management`. It opens on a welcome page that leads to the management documentation at `/management/`, with the tabs Methodology, Generalities, WBS and Schedule. Its documentation is in `docs/sites`.

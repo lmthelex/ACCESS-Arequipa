@@ -6,7 +6,7 @@ This document defines the template of the experiment documents, explains each of
 
 An experiment document starts as a copy of the block in [Template](#template), saved as `docs/experiments/<name>.md`, where `<name>` is the snake_case name of the experiment. [Sections](#sections) describes the content of each section of the template.
 
-The template is flexible. A document adds, merges, renames or removes sections according to the needs of its experiment, and keeps the header table and the Generalities section.
+The template is flexible. A document adds, merges, renames or removes sections according to the needs of its experiment, and keeps the header table and the Problem section.
 
 The repository is public, so an experiment document is written in generic terms. It holds no raw data, personal data, credentials or internal details of third-party systems, such as endpoint paths.
 
@@ -22,15 +22,19 @@ The repository is public, so an experiment document is written in generic terms.
 | Code | `src/experiments/<name>/` |
 | Data | `data/experiments/<name>/`, not tracked by git |
 
-## Generalities
+## Problem
 
-### Problem
+### Data layout
 
 ### Data inputs
 
 ### Data outputs
 
-## Method
+## Planification
+
+### <Phase name>
+
+## Execution
 
 ## Results
 
@@ -44,11 +48,12 @@ The repository is public, so an experiment document is written in generic terms.
 | Section | Content |
 |---------|---------|
 | Header table | The name of the experiment, its status, and the folders of its code and data. The status is proposed, running or concluded |
-| Generalities | What the experiment is meant to achieve and why it is needed, in one or two paragraphs |
-| Problem | The question the experiment answers. The hypothesis is optional, and states the expected answer so the results can confirm or reject it |
-| Data inputs | The data the experiment takes, the kind of each source, the authorization that grants access, and what the data contains at attribute level. Where raw data and outputs live inside `data/experiments/<name>/`, which personal data they hold, and how that data is protected. The Poe tasks to run on the data, in order, each with its command `uv run poe <name>_<script>` |
+| Problem | What the experiment is meant to achieve and why it is needed, and the question it answers. The hypothesis is optional, and states the expected answer so the results can confirm or reject it |
+| Data layout | The tree of `data/experiments/<name>/`, what each folder and file holds, and how the files are named |
+| Data inputs | The data the experiment takes, the kind of each source, the authorization that grants access, what the data contains at attribute level, which personal data it holds, and how that data is protected |
 | Data outputs | The files the experiment generates in `data/experiments/<name>/`, and what each one holds |
-| Method | The approach and the reasons for choosing it over the alternatives considered, followed by numbered steps detailed enough to repeat the experiment |
+| Planification | The approach and the reasons for choosing it over the alternatives considered, followed by the phases of the experiment. Each phase has its own subsection with the numbered steps that fulfill it, detailed enough to repeat it |
+| Execution | The Poe tasks to run, in order, each with its command `uv run poe <name>_<script>`, and the documentation of the parameters of each task, with their meaning, accepted values and defaults |
 | Results | Findings in generic terms. Each finding is exploratory and names the output file in `data/experiments/<name>/` it comes from |
 | Limitations | What the results cannot show and why |
 | Conclusion | What the experiment shows and what it changes in the project |
@@ -66,4 +71,4 @@ heading = "Experiments"
 <name>_<script>.cmd  = "python src/experiments/<name>/<script>.py"
 ```
 
-A task runs from the repository root with `uv run poe <name>_<script>`, and `uv run poe` alone lists every task. The Data inputs section of the document names the tasks to run, in order.
+A task runs from the repository root with `uv run poe <name>_<script>`, and `uv run poe` alone lists every task. The Execution section of the document names the tasks to run, in order, and documents their parameters.

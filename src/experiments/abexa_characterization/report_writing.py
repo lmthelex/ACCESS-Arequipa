@@ -62,12 +62,14 @@ def leaked_places(content: ReportContent) -> list[str]:
         if _holds_hidden_value(source.key, content):
             places.append(f"{source_id} address or dispatch")
 
-        places.extend(
-            f"{source_id} {profile.name} example"
-            for profile in content.profiles.get(source.key, [])
-            if (source.key, profile.name) not in content.hidden
-            and _holds_hidden_value(_displayed_example(profile), content)
-        )
+        for number, profile in enumerate(content.profiles.get(source.key, []), 1):
+            if _holds_hidden_value(profile.name, content):
+                places.append(f"{source_id} name of field {number}")
+
+            if (source.key, profile.name) not in content.hidden and (
+                _holds_hidden_value(_displayed_example(profile), content)
+            ):
+                places.append(f"{source_id} example of field {number}")
 
     places.extend(
         f"script reference {number}"
@@ -189,7 +191,7 @@ def _field_row(
     field_class = content.classes.get(key)
     timestamp = profile.timestamp_format.label if profile.timestamp_format else ""
     return [
-        code(profile.name),
+        code(_guard(profile.name, content)),
         field_class.field_class if field_class else "",
         field_class.status if field_class else "",
         ", ".join(profile.types),
@@ -219,9 +221,9 @@ def _comparison(content: ReportContent) -> str:
     )
     comparison_rows = [
         [
-            comparison.first,
-            comparison.second,
-            code(comparison.vehicle_fields),
+            _guard(comparison.first, content),
+            _guard(comparison.second, content),
+            code(_guard(comparison.vehicle_fields, content)),
             f"{comparison.offset_hours:+d} h",
             str(comparison.matched),
             f"{comparison.coverage:.0%}",
@@ -254,8 +256,8 @@ def _comparison(content: ReportContent) -> str:
 def _timing(content: ReportContent) -> str:
     rows = [
         [
-            timing.label,
-            code(timing.vehicle_field),
+            _guard(timing.label, content),
+            code(_guard(timing.vehicle_field, content)),
             str(timing.vehicles),
             str(timing.records),
             _seconds(timing.median),
@@ -354,15 +356,24 @@ def _displayed_example(profile: FieldProfile) -> str:
 
 
 def _holds_hidden_value(text: str, content: ReportContent) -> bool:
-    return any(value in text for value in content.hidden_values)
+    return any(
+        _token_pattern(value).search(text)
+        for value in content.hidden_values
+        if value in text
+    )
 
 
 def _guard(text: str, content: ReportContent) -> str:
     for value in sorted(content.hidden_values, key=len, reverse=True):
         if value in text:
-            text = text.replace(value, _HIDDEN)
+            text = _token_pattern(value).sub(_HIDDEN, text)
 
     return text
+
+
+def _token_pattern(value: str) -> re.Pattern[str]:
+    """Match a value that is not part of a longer word or number."""
+    return re.compile(rf"(?<![^\W_]){re.escape(value)}(?![^\W_])")
 
 
 def _seconds(value: float | None) -> str:

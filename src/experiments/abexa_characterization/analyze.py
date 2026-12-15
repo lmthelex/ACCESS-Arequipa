@@ -3,8 +3,8 @@
 The task groups the calls of the panels into data sources, profiles their
 fields, appends new fields to field_classes.toml, compares the position
 records, scans the scripts, and writes report.md in the outputs. Fields that share
-values with a personal field are hidden too. It exits with an error when a
-value of the report holds a value of a hidden field, and hides that value.
+an identifying value with a hidden field are hidden too. It exits with an error
+when a value of the report holds a value of a hidden field, and hides that value.
 """
 
 from __future__ import annotations
@@ -36,10 +36,13 @@ from source_grouping import SourceCatalog, build_catalog
 _LOGGER = logging.getLogger(LOGGER_NAME)
 _CLASSES_NAME = "field_classes.toml"
 _REPORT_NAME = "report.md"
-_MIN_TEXT_LENGTH = 5
 _MIN_DIGITS = 6
-_LETTER = re.compile(r"[^\W\d_]")
-_FLAG_WORDS = frozenset({"true", "false", "null", "none"})
+_MIN_WORDS = 2
+_WORD = re.compile(r"[^\W\d_]{2,}")
+_DECIMAL = re.compile(r"^-?\d+[.,]\d+$")
+_DATE_OR_TIME = re.compile(
+    r"^(?:\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}|\d{1,2}:\d{2}|/Date\()"
+)
 _KIND_ORDER = {"http": 0, "websocket": 1, "export": 2}
 
 
@@ -228,19 +231,20 @@ def _append_new_fields(
 
 
 def _distinctive_texts(profile: FieldProfile) -> list[str]:
-    return [text for text in profile.distinct_texts if _is_distinctive(text)]
+    return [text for text in profile.distinct_texts if _is_identifying(text)]
 
 
-def _is_distinctive(text: str) -> bool:
+def _is_identifying(text: str) -> bool:
+    """Tell whether a value can identify a person, such as a name or a number."""
     stripped = text.strip()
 
-    if stripped.lower() in _FLAG_WORDS:
+    if _DECIMAL.match(stripped) or _DATE_OR_TIME.match(stripped):
         return False
 
     digits = sum(1 for character in stripped if character.isdigit())
-    has_letter = _LETTER.search(stripped) is not None
-    long_enough = len(stripped) >= _MIN_TEXT_LENGTH
-    return (has_letter and long_enough) or digits >= _MIN_DIGITS
+    words = _WORD.findall(stripped)
+    is_email = "@" in stripped and bool(words)
+    return digits >= _MIN_DIGITS or len(words) >= _MIN_WORDS or is_email
 
 
 if __name__ == "__main__":

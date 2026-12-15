@@ -18,10 +18,18 @@ _PARTIAL_UPDATE = re.compile(r"^\d+\|[A-Za-z]+\|")
 _HTML_START = re.compile(
     r"^<(!doctype html|html|head|body|table|div)", re.IGNORECASE
 )
-_ROW_SEPARATOR = re.compile(r"\r?\n|~|¬")
 _NUMERIC_TEXT = re.compile(r"^-?\d+([.,]\d+)?$")
-_DELIMITERS = ("|", ";", "\t", ",")
-_SINGLE_ROW_DELIMITER = "|"
+_LETTER = re.compile(r"[^\W\d_]")
+_DIGIT_RUN = re.compile(r"\d+")
+_SECTION_SEPARATOR = "^"
+_ROW_SEPARATORS = ("\n", "~", "¬", "*", "|")
+_COLUMN_SEPARATORS = ("|", ";", "\t", ",", "?")
+_SINGLE_ROW_SEPARATOR = "|"
+_MIN_COLUMN_SHARE = 0.9
+_MAX_COLUMNS = 200
+_KEY_FIELD = "{key}"
+_MAX_LABEL = 60
+_LABELED_VALUE = re.compile(r":\s*\S")
 _MAX_JSON_GAP = 3
 
 
@@ -238,6 +246,12 @@ def _collect(value: object, path: str, groups: _Groups) -> None:
     mapping = as_dict(expanded)
 
     if mapping is not None:
+        keyed = _keyed_items(mapping)
+
+        if keyed is not None:
+            _collect(keyed, path, groups)
+            return
+
         record: dict[str, Scalar] = {}
         _flatten(mapping, "", path, record, groups)
 
@@ -266,8 +280,13 @@ def _flatten(
 ) -> None:
     for key, value in mapping.items():
         expanded = expand_json_string(value)
-        name = f"{prefix}{key}"
+        name = f"{prefix}{_field_key(key)}"
         nested = as_dict(expanded)
+        keyed = _keyed_items(nested) if nested is not None else None
+
+        if keyed is not None:
+            _collect(keyed, f"{path}.{name}" if path else name, groups)
+            continue
 
         if nested is not None:
             _flatten(nested, f"{name}.", path, record, groups)
@@ -278,6 +297,34 @@ def _flatten(
             continue
 
         record[name] = to_scalar(expanded)
+
+
+def _keyed_items(mapping: dict[str, object]) -> list[object] | None:
+    """Turn a mapping keyed by identifiers or ranges into a list of records."""
+
+    if not mapping or any(_LETTER.search(key) for key in mapping):
+        return None
+
+    items: list[object] = []
+
+    for key, value in mapping.items():
+        nested = as_dict(expand_json_string(value))
+
+        if nested is None:
+            items.append({_KEY_FIELD: key, "value": value})
+        else:
+            items.append({_KEY_FIELD: key, **nested})
+
+    return items
+
+
+def _field_key(key: str) -> str:
+    """Name a key without letters by its shape, such as a time range."""
+
+    if _LETTER.search(key):
+        return key
+
+    return f"{{{_DIGIT_RUN.sub('9', key)}}}"
 
 
 def _decode_markup(text: str, mime: str) -> DecodedBody:
@@ -371,30 +418,93 @@ def _read_segment(text: str, position: int) -> _DeltaSegment | None:
 
 
 def _delimited_groups(text: str) -> tuple[RecordGroup, ...]:
-    rows = [row for row in _ROW_SEPARATOR.split(text) if row.strip()]
+    """Split a text into sections, records and columns by its separators."""
+    sections = [
+        section.strip()
+        for section in text.split(_SECTION_SEPARATOR)
+        if section.strip()
+    ]
+    tables = [_section_rows(section) for section in sections]
 
-    for delimiter in _DELIMITERS:
-        counts = {row.count(delimiter) for row in rows}
-        enough_rows = len(rows) > 1 or delimiter == _SINGLE_ROW_DELIMITER
+    if all(rows is None for rows in tables):
+        return ()
 
-        if enough_rows and len(counts) == 1 and min(counts) > 0:
-            records = tuple(
-                {
-                    f"col{number}": _cell_value(cell)
-                    for number, cell in enumerate(row.split(delimiter), start=1)
-                }
-                for row in rows
-            )
-            return (RecordGroup("[]", records),)
+    groups: list[RecordGroup] = []
 
-    return ()
+    for number, (section, rows) in enumerate(zip(sections, tables, strict=True), 1):
+        path = f"#{number}[]" if len(sections) > 1 else "[]"
+        records: tuple[dict[str, Scalar], ...] = (
+            tuple(_delimited_record(row) for row in rows)
+            if rows is not None
+            else ({"value": section},)
+        )
+        groups.append(RecordGroup(path, records))
+
+    return tuple(groups)
+
+
+def _section_rows(section: str) -> list[list[str]] | None:
+    """Find the record and column separators that explain most cells."""
+    best: list[list[str]] | None = None
+    best_cells = 0
+
+    for row_separator in _ROW_SEPARATORS:
+        rows = [
+            row.rstrip("\r") for row in section.split(row_separator) if row.strip()
+        ]
+
+        if len(rows) < 2:
+            continue
+
+        for column_separator in _COLUMN_SEPARATORS:
+            if column_separator == row_separator:
+                continue
+
+            with_separator = sum(1 for row in rows if column_separator in row)
+
+            if with_separator < _MIN_COLUMN_SHARE * len(rows):
+                continue
+
+            split_rows = [row.split(column_separator) for row in rows]
+            cells = sum(len(row) for row in split_rows)
+
+            if cells > best_cells:
+                best, best_cells = split_rows, cells
+
+    if best is None and _SINGLE_ROW_SEPARATOR in section:
+        best = [section.split(_SINGLE_ROW_SEPARATOR)]
+
+    if best is None or max(len(row) for row in best) > _MAX_COLUMNS:
+        return None
+
+    return best
+
+
+def _delimited_record(row: list[str]) -> dict[str, Scalar]:
+    return {
+        f"col{number}": _cell_value(cell) for number, cell in enumerate(row, start=1)
+    }
 
 
 def _is_header(row: Sequence[Scalar], width: int) -> bool:
     labels = [cell for cell in row if _cell_value(cell) is not None]
     return len(labels) >= max(1, (width + 1) // 2) and all(
-        isinstance(cell, str) and not _NUMERIC_TEXT.match(cell.strip())
-        for cell in labels
+        _is_label(cell) for cell in labels
+    )
+
+
+def _is_label(cell: Scalar) -> bool:
+    """Tell whether a cell names a column, unlike a value or a label with one."""
+
+    if not isinstance(cell, str):
+        return False
+
+    stripped = cell.strip()
+    return (
+        len(stripped) <= _MAX_LABEL
+        and "@" not in stripped
+        and not _NUMERIC_TEXT.match(stripped)
+        and not _LABELED_VALUE.search(stripped)
     )
 
 

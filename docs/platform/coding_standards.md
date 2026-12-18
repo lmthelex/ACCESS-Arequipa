@@ -13,7 +13,7 @@ The rules apply to the code below.
 
 Code shown in other documents follows these standards. When another document disagrees with this one about a name, a layer or a construction rule, this document holds and the other document is wrong.
 
-[Running the scripts](../general/experiment_template.md#running-the-scripts) describes how the scripts of an experiment run.
+[Source code](../general/experiment_template.md#source-code) describes the layout of the code of an experiment and how its tasks run.
 
 ## Tools and style
 

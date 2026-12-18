@@ -31,7 +31,7 @@ ACCESS-Arequipa/
 Holds the data of the whole project.
 
 - `data/architecture` holds the components and design decisions of the platform.
-- `data/experiments` holds the data of the experiments, with one folder per experiment named after it. Git ignores it because it may contain sensitive data.
+- `data/experiments` holds the data of the experiments, with one folder per experiment named after it, laid out as [Data](experiment_template.md#data) describes. Git ignores it because it may contain sensitive data.
 - `data/management` holds the YAML files that are the single source of truth for the management site. [data_files.md](../sites/data_files.md) defines their fields and the validation rules.
 - `data/platform` holds the data of the platform, such as the SUMO network, GPS traces and bus routes. Git ignores it because it may contain sensitive data.
 
@@ -39,7 +39,10 @@ Holds the data of the whole project.
 data/
 ├── architecture/                # Components and design decisions (empty)
 ├── experiments/                 # Experiment data, not tracked by git
-│   └── <name>/                  # Raw data and outputs of one experiment
+│   └── <name>/                  # Data of one experiment
+│       ├── settings/            # Credentials and settings that the tasks read
+│       ├── inputs/              # Raw data, one folder per source
+│       └── outputs/             # One folder per task, and conclusions written by hand
 ├── management/
 │   ├── general_objective.yaml   # The general objective
 │   ├── research/
@@ -120,14 +123,16 @@ sites/
 
 Holds the source code of the platform and the experiment code.
 
-- `src/experiments` holds self-contained experiment code, with one folder per experiment named after it. It is not part of the platform packages, and platform code never imports it.
+- `src/experiments` holds self-contained experiment code, with one folder per experiment named after it, laid out as [Source code](experiment_template.md#source-code) describes. It is not part of the platform packages, and platform code never imports it.
 - `src/platform` holds the source code of the platform, managed by uv as a single project, with each folder an importable package.
 
 ```text
 src/
-├── experiments/   # Self-contained experiment code, not part of the platform packages
-│   └── <name>/    # Code of one experiment
-└── platform/      # Source code of the platform (empty)
+├── experiments/      # Self-contained experiment code, not part of the platform packages
+│   └── <name>/       # Code of one experiment
+│       ├── common/   # Modules that two or more tasks of the experiment use
+│       └── <task>/   # One Poe task, with its entry main.py and its own modules
+└── platform/         # Source code of the platform (empty)
 ```
 
 ### dist/

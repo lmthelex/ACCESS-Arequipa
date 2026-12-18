@@ -9,9 +9,18 @@ import logging
 from datetime import UTC, datetime
 from pathlib import Path
 
-from experiment_settings import LOGGER_NAME, add_folder_arguments, configure_logging
-from har_reading import list_har_files
-from validation_checks import FileValidation, render_validation, validate_har_file
+from abexa_characterization.common.har_reading import list_har_files
+from abexa_characterization.common.settings import (
+    LOGGER_NAME,
+    OUTPUTS_FOLDER,
+    add_folder_arguments,
+    configure_logging,
+)
+from abexa_characterization.har_validation.validation_checks import (
+    FileValidation,
+    render_validation,
+    validate_har_file,
+)
 
 _LOGGER = logging.getLogger(LOGGER_NAME)
 _OUTPUT_NAME = "validation.md"
@@ -21,7 +30,7 @@ def main() -> None:
     """Validate every HAR file and write the results."""
     configure_logging()
     parser = argparse.ArgumentParser(description=__doc__)
-    add_folder_arguments(parser)
+    add_folder_arguments(parser, OUTPUTS_FOLDER / "har_validation")
     arguments = parser.parse_args()
     inputs: Path = arguments.inputs
     outputs: Path = arguments.outputs

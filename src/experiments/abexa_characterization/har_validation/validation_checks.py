@@ -8,11 +8,19 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from body_decoding import decode_body
-from har_reading import HarEntry, HarError, NameValue, read_har
-from markdown_tables import table
-from source_grouping import request_parameters
-from websocket_decoding import decode_connection, mqtt_connect_has_credentials
+from abexa_characterization.common.body_decoding import decode_body
+from abexa_characterization.common.har_reading import (
+    HarEntry,
+    HarError,
+    NameValue,
+    read_har,
+)
+from abexa_characterization.common.markdown_tables import table
+from abexa_characterization.common.source_grouping import request_parameters
+from abexa_characterization.common.websocket_decoding import (
+    decode_connection,
+    mqtt_connect_has_credentials,
+)
 
 _COOKIE_HEADERS = frozenset({"cookie", "set-cookie"})
 _AUTHORIZATION_HEADERS = frozenset({"authorization", "proxy-authorization"})

@@ -7,17 +7,20 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
 
-from field_classes import CLASSES, FieldClass
-from field_profiling import FieldProfile
-from markdown_tables import code, table
-from position_analysis import SeriesComparison, SeriesTiming
-from script_scanning import ScriptReference
-from source_grouping import DataSource, SourceCatalog
+from abexa_characterization.common.markdown_tables import code, table
+from abexa_characterization.common.source_grouping import DataSource, SourceCatalog
+from abexa_characterization.har_analyze.field_classes import CLASSES, FieldClass
+from abexa_characterization.har_analyze.field_profiling import FieldProfile
+from abexa_characterization.har_analyze.position_analysis import (
+    SeriesComparison,
+    SeriesTiming,
+)
+from abexa_characterization.har_analyze.script_scanning import ScriptReference
 
 _WORD = re.compile(r"[^\W\d_]{2,}")
 _HIDDEN = "hidden"
 _MAX_SCRIPTS = 3
-_MIN_SHARED_PANELS = 2
+_MIN_SHARED_MODULES = 2
 
 
 @dataclass(frozen=True)
@@ -94,10 +97,10 @@ def _title(content: ReportContent) -> str:
 
 def _summary(content: ReportContent) -> str:
     sources = content.catalog.sources.values()
-    panels = {panel for source in sources for panel in source.panels}
+    modules = {module for source in sources for module in source.modules}
     field_count = sum(len(profiles) for profiles in content.profiles.values())
     rows = [
-        ["Panels", str(len(panels))],
+        ["Modules", str(len(modules))],
         ["HAR files", str(len(content.har_files))],
         ["Exports", str(len(content.export_files))],
         ["Data sources", str(len(content.source_ids))],
@@ -130,7 +133,7 @@ def _sources(content: ReportContent) -> str:
             source.method,
             code(_guard(f"{source.host}{source.path}", content)),
             code(_guard(source.dispatch, content)),
-            ", ".join(sorted(source.panels)),
+            ", ".join(sorted(source.modules)),
             str(source.calls),
             str(source.record_count),
             ", ".join(f"{name} {count}" for name, count in source.formats.items()),
@@ -144,7 +147,7 @@ def _sources(content: ReportContent) -> str:
         "Method",
         "Address",
         "Dispatch",
-        "Panels",
+        "Modules",
         "Calls",
         "Records",
         "Formats",
@@ -209,15 +212,15 @@ def _comparison(content: ReportContent) -> str:
         [
             source_id,
             code(_guard(source.key, content)),
-            ", ".join(sorted(source.panels)),
+            ", ".join(sorted(source.modules)),
         ]
         for source_id, source in _ordered_sources(content)
-        if len(source.panels) >= _MIN_SHARED_PANELS
+        if len(source.modules) >= _MIN_SHARED_MODULES
     ]
     shared = (
-        table(["ID", "Data source", "Panels"], shared_rows)
+        table(["ID", "Data source", "Modules"], shared_rows)
         if shared_rows
-        else "No data source is shared by two panels."
+        else "No data source is shared by two modules."
     )
     comparison_rows = [
         [
@@ -248,7 +251,7 @@ def _comparison(content: ReportContent) -> str:
         else "Fewer than two position series exist, so no pair is compared."
     )
     return (
-        "## Comparison between panels\n\n### Shared data sources\n\n"
+        "## Comparison between modules\n\n### Shared data sources\n\n"
         f"{shared}\n\n### Position records\n\n{comparisons}"
     )
 

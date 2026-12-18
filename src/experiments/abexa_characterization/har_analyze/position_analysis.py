@@ -5,14 +5,18 @@ from __future__ import annotations
 import bisect
 import statistics
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import combinations, pairwise
 
-from field_profiling import FieldProfile
-from json_access import Scalar
-from name_words import words_of
-from source_grouping import DataSource, Record
-from timestamp_parsing import TimestampFormat, nominal_seconds, parse_timestamp
+from abexa_characterization.common.json_access import Scalar
+from abexa_characterization.common.source_grouping import DataSource, Record
+from abexa_characterization.har_analyze.field_profiling import FieldProfile
+from abexa_characterization.har_analyze.name_words import words_of
+from abexa_characterization.har_analyze.timestamp_parsing import (
+    TimestampFormat,
+    nominal_seconds,
+    parse_timestamp,
+)
 
 _LATITUDE_WORDS = frozenset({"lat", "latitud", "latitude"})
 _LONGITUDE_WORDS = frozenset({"lon", "lng", "long", "longitud", "longitude"})
@@ -59,6 +63,11 @@ _OTHER_TIME_WORDS = frozenset(
         "cierre",
         "disconnect",
         "datero",
+        "creacion",
+        "edicion",
+        "modificacion",
+        "anulacion",
+        "vencimiento",
     }
 )
 _EQUAL_DEGREES = 1e-5
@@ -76,6 +85,7 @@ _LOW_PERCENTILE = 0.1
 _HIGH_PERCENTILE = 0.9
 _MAX_LATITUDE = 90
 _MAX_LONGITUDE = 180
+_MIN_VEHICLE_VALUES = 2
 
 
 @dataclass(frozen=True)
@@ -269,7 +279,7 @@ def _time_rank(profile: FieldProfile) -> tuple[int, float]:
 
 
 def _vehicle_fields(profiles: dict[str, FieldProfile]) -> list[str]:
-    ranked: list[tuple[int, int, str]] = []
+    ranked: list[tuple[int, int, int, str]] = []
 
     for key, profile in profiles.items():
         words = words_of(key)
@@ -283,10 +293,11 @@ def _vehicle_fields(profiles: dict[str, FieldProfile]) -> list[str]:
         if set(profile.types) <= {"float", "bool"}:
             continue
 
+        is_constant = 1 if len(profile.distinct_texts) < _MIN_VEHICLE_VALUES else 0
         is_identifier = 0 if words & _IDENTIFIER_WORDS else 1
-        ranked.append((is_identifier, min(matching), key))
+        ranked.append((is_constant, is_identifier, min(matching), key))
 
-    return [ranked_field[2] for ranked_field in sorted(ranked)]
+    return [ranked_field[3] for ranked_field in sorted(ranked)]
 
 
 def _points(
@@ -353,13 +364,51 @@ def _vehicle_text(value: Scalar) -> str:
 
 
 def _compare(first: PositionSeries, second: PositionSeries) -> SeriesComparison:
+    """Compare two series, also with the coordinates of the second swapped."""
+    direct = _compare_oriented(first, second)
+    swapped = _compare_oriented(first, _swapped(second))
+
+    if _agreement(swapped) <= _agreement(direct):
+        return direct
+
+    return replace(
+        swapped, relation=f"{swapped.relation}, latitude and longitude swapped"
+    )
+
+
+def _swapped(series: PositionSeries) -> PositionSeries:
+    points = tuple(
+        replace(point, latitude=point.longitude, longitude=point.latitude)
+        for point in series.points
+    )
+    return replace(series, points=points)
+
+
+def _agreement(comparison: SeriesComparison) -> tuple[bool, float, float]:
+    return (
+        comparison.relation != "independent",
+        comparison.equal_share,
+        comparison.coverage,
+    )
+
+
+def _compare_oriented(
+    first: PositionSeries, second: PositionSeries
+) -> SeriesComparison:
     first_field, second_field = _vehicle_pair(first, second)
     first_keys = _keyed_points(first.points, first_field)
     second_keys = _keyed_points(second.points, second_field)
     match = _best_match(first_keys, second_keys)
     matched = len(match.pairs)
-    smaller = min(len(first_keys), len(second_keys))
+    first_vehicles = {key[0] for key in first_keys}
+    second_vehicles = {key[0] for key in second_keys}
+    shared = first_vehicles & second_vehicles
+    smaller = min(
+        sum(1 for key in first_keys if key[0] in shared),
+        sum(1 for key in second_keys if key[0] in shared),
+    )
     coverage = matched / smaller if smaller else 0.0
+    partial = shared not in (first_vehicles, second_vehicles)
     equal = sum(1 for pair in match.pairs if _distance(*pair) <= _EQUAL_DEGREES)
     close = sum(1 for pair in match.pairs if _distance(*pair) <= _CLOSE_DEGREES)
     vehicle_fields = (
@@ -368,8 +417,11 @@ def _compare(first: PositionSeries, second: PositionSeries) -> SeriesComparison:
 
     if coverage >= _COVERAGE:
         relation = _matched_relation(
-            first, second, match.offset_hours, equal, close, matched
+            first, second, match.offset_hours, (equal, close, matched)
         )
+
+        if partial and relation != "independent":
+            relation = f"{relation}, for {len(shared)} shared vehicles"
     else:
         near = _near_share(first, second, first_field, second_field, match)
         relation = "derived" if near >= _COVERAGE else "independent"
@@ -390,10 +442,9 @@ def _matched_relation(
     first: PositionSeries,
     second: PositionSeries,
     offset_hours: int,
-    equal: int,
-    close: int,
-    matched: int,
+    counts: tuple[int, int, int],
 ) -> str:
+    equal, close, matched = counts
     first_count = len({point.seconds for point in first.points})
     second_count = len({point.seconds for point in second.points})
 
@@ -566,17 +617,18 @@ def _offset_label(series: PositionSeries) -> str:
         latest = latest_by_capture.get(point.captured, point.seconds)
         latest_by_capture[point.captured] = max(latest, point.seconds)
 
-    deltas = [latest - captured for captured, latest in latest_by_capture.items()]
-    median_delta = statistics.median(deltas)
+    newest_delta = max(
+        latest - captured for captured, latest in latest_by_capture.items()
+    )
 
-    if abs(median_delta) > _MAX_INFERRED_DELTA:
+    if abs(newest_delta) > _MAX_INFERRED_DELTA:
         return "not inferred, records far from the capture time"
 
-    offset_seconds = round(median_delta / _HALF_HOUR) * _HALF_HOUR
-    latency = offset_seconds - median_delta
+    offset_seconds = round(newest_delta / _HALF_HOUR) * _HALF_HOUR
+    latency = offset_seconds - newest_delta
     sign = "+" if offset_seconds >= 0 else "-"
     hours, remainder = divmod(abs(offset_seconds), _SECONDS_PER_HOUR)
     return (
         f"UTC{sign}{hours:02d}:{remainder // 60:02d} inferred, "
-        f"median latency {latency:.0f} s"
+        f"newest record {latency:.0f} s before the capture"
     )

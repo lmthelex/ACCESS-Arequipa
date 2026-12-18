@@ -1,4 +1,4 @@
-"""Reading of the files that the panels export."""
+"""Reading of the files that the modules export."""
 
 from __future__ import annotations
 
@@ -12,14 +12,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from xml.etree import ElementTree
 
-from body_decoding import (
+from abexa_characterization.common.body_decoding import (
     RecordGroup,
     html_table_groups,
     records_from_json,
     records_from_rows,
 )
-from experiment_settings import LOGGER_NAME
-from json_access import Scalar, load_json
+from abexa_characterization.common.json_access import Scalar, load_json
+from abexa_characterization.common.settings import LOGGER_NAME
 
 _LOGGER = logging.getLogger(LOGGER_NAME)
 _SHEET_PATH = re.compile(r"^xl/worksheets/sheet(\d+)\.xml$")
@@ -34,10 +34,10 @@ _ALPHABET_SIZE = 26
 
 @dataclass(frozen=True)
 class ExportFile:
-    """A file exported from a panel."""
+    """A file exported from a module."""
 
     path: Path
-    panel: str
+    module: str
 
 
 @dataclass(frozen=True)
@@ -45,7 +45,7 @@ class ExportTable:
     """The records of one table or sheet of an exported file."""
 
     file_name: str
-    panel: str
+    module: str
     sheet: str
     body_format: str
     groups: tuple[RecordGroup, ...]
@@ -60,9 +60,9 @@ class _Sheet:
 
 
 def list_export_files(
-    folder: Path, panels: list[str], panel_filter: str | None
+    folder: Path, modules: list[str], module_filter: str | None
 ) -> list[ExportFile]:
-    """List the exported files whose name starts with a panel name."""
+    """List the exported files whose name starts with a module name."""
 
     if not folder.is_dir():
         return []
@@ -73,12 +73,12 @@ def list_export_files(
         if not path.is_file():
             continue
 
-        panel = _panel_of(path.stem, panels)
+        module = _module_of(path.stem, modules)
 
-        if panel is None:
-            _LOGGER.warning("%s matches no panel name and is skipped", path.name)
-        elif panel_filter is None or panel == panel_filter:
-            export_files.append(ExportFile(path, panel))
+        if module is None:
+            _LOGGER.warning("%s matches no module name and is skipped", path.name)
+        elif module_filter is None or module == module_filter:
+            export_files.append(ExportFile(path, module))
 
     return export_files
 
@@ -101,7 +101,7 @@ def read_export(export_file: ExportFile) -> list[ExportTable]:
     return [
         ExportTable(
             path.name,
-            export_file.panel,
+            export_file.module,
             sheet.name,
             sheet.body_format,
             sheet.groups,
@@ -111,8 +111,8 @@ def read_export(export_file: ExportFile) -> list[ExportTable]:
     ]
 
 
-def _panel_of(stem: str, panels: list[str]) -> str | None:
-    matching = [panel for panel in panels if stem.startswith(f"{panel}_")]
+def _module_of(stem: str, modules: list[str]) -> str | None:
+    matching = [module for module in modules if stem.startswith(f"{module}_")]
     return max(matching, key=len) if matching else None
 
 

@@ -19,7 +19,7 @@ target-version = "py311"
 include        = ["src/**/*.py"]
 src            = [
     # "src/platform",
-    "src/experiments/*",
+    "src/experiments",
 ]
 
 [tool.ruff.format]
@@ -40,7 +40,7 @@ venvPath              = "."
 venv                  = ".venv"
 executionEnvironments = [
     # { root = "src/platform" },
-    { root = "src/experiments/abexa_characterization" },
+    { root = "src/experiments" },
 ]
 
 # Miscellaneous tasks
@@ -98,9 +98,19 @@ check-layout.cwd  = "sites/management"
 heading = "Experiments"
 
 [tool.poe.groups.experiments.tasks]
-abexa_characterization_validate.help = "Validate the HAR files of the Abexa characterization and write the validation"
-abexa_characterization_validate.cmd  = "python src/experiments/abexa_characterization/validate.py"
+abexa_characterization_har_validation.help = "Validate the HAR files of the Abexa characterization and write the validation"
+abexa_characterization_har_validation.cmd  = "python -m abexa_characterization.har_validation.main"
+abexa_characterization_har_validation.env  = { PYTHONPATH = "src/experiments" }
 
-abexa_characterization_analyze.help  = "Analyze the HAR files and exports of the Abexa characterization and write the report"
-abexa_characterization_analyze.cmd   = "python src/experiments/abexa_characterization/analyze.py"
+abexa_characterization_har_analyze.help = "Analyze the HAR files and exports of the Abexa characterization and write the report"
+abexa_characterization_har_analyze.cmd  = "python -m abexa_characterization.har_analyze.main"
+abexa_characterization_har_analyze.env  = { PYTHONPATH = "src/experiments" }
+
+abexa_characterization_data_download.help = "Download the trips and the positions of the days asked, inside the allowed hours"
+abexa_characterization_data_download.cmd  = "python -m abexa_characterization.data_download.main"
+abexa_characterization_data_download.env  = { PYTHONPATH = "src/experiments" }
+
+abexa_characterization_data_consistency.help = "Check whether the downloaded trips agree with the position records of the buses"
+abexa_characterization_data_consistency.cmd  = "python -m abexa_characterization.data_consistency.main"
+abexa_characterization_data_consistency.env  = { PYTHONPATH = "src/experiments" }
 

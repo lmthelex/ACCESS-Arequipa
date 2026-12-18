@@ -11,7 +11,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
-from json_access import as_dict, as_list, get_dict, get_list, get_number, get_str
+from abexa_characterization.common.json_access import (
+    as_dict,
+    as_list,
+    get_dict,
+    get_list,
+    get_number,
+    get_str,
+)
 
 _STATIC_RESOURCE_TYPES = frozenset(
     {"image", "stylesheet", "font", "media", "manifest", "texttrack"}
@@ -99,10 +106,10 @@ class HarEntry:
 
 @dataclass(frozen=True)
 class HarFile:
-    """The entries of one HAR file, recorded on one panel."""
+    """The entries of one HAR file, recorded on one module."""
 
     path: Path
-    panel: str
+    module: str
     entries: tuple[HarEntry, ...]
 
 
@@ -122,17 +129,19 @@ def read_har(path: Path) -> HarFile:
         raise HarError(f"{path.name} has no list of entries in log.entries")
 
     entries = tuple(_read_entry(raw_entry) for raw_entry in raw_entries)
-    return HarFile(path=path, panel=path.stem, entries=entries)
+    return HarFile(path=path, module=path.stem, entries=entries)
 
 
-def list_har_files(folder: Path, panel: str | None) -> list[Path]:
-    """List the HAR files of a folder, or only the one of a panel."""
+def list_har_files(folder: Path, module: str | None) -> list[Path]:
+    """List the HAR files of a folder, or only the one of a module."""
 
     if not folder.is_dir():
         return []
 
     return sorted(
-        path for path in folder.glob("*.har") if panel is None or path.stem == panel
+        path
+        for path in folder.glob("*.har")
+        if module is None or path.stem == module
     )
 
 

@@ -2,27 +2,20 @@
 
 ## Documentation map
 
-- `docs/general/repository_layout.md` describes the folder layout of the repository.
-- `docs/general/experiment_template.md` is the template for every experiment document.
-- `docs/platform/` documents the platform in `src/platform/`.
-- `docs/sites/` documents the sites in `sites/`.
-- `docs/experiments/` holds one public document per experiment.
+Read the document that covers a task before starting the task.
+
+| Document | Read before |
+| --- | --- |
+| `docs/general/repository_layout.md` | Adding, moving, renaming or removing a folder, or a file at the repository root |
+| `docs/general/experiment_template.md` | Creating or changing an experiment, its document or its source code |
+| `docs/platform/coding_standards.md` | Writing or reviewing Python code of the platform or the experiments |
+| `docs/platform/` | Changing the platform in `src/platform/` |
+| `docs/sites/` | Changing the sites in `sites/` |
+| `docs/experiments/<name>.md` | Working on the experiment `<name>` |
 
 ## Repository layout
 
 Every change that adds, moves, renames or removes a folder, or a file at the repository root, updates `docs/general/repository_layout.md` in the same change.
-
-## Experiments
-
-An experiment is a flexible piece of work that pursues a specific aim without following the research or engineering guidelines. Each experiment has a short snake_case name that describes it, such as `abexa_characterization`, and uses that name in three places:
-
-- `docs/experiments/<name>.md` describes the whole experiment and starts from the template in `docs/general/experiment_template.md`, adapted to the needs of the experiment.
-- `src/experiments/<name>/` holds its code.
-- `data/experiments/<name>/` holds its raw data and outputs, which git ignores.
-
-The repository is public, so an experiment document is written in generic terms. It never contains raw data, personal data, credentials, or internal details of third-party systems such as endpoint paths.
-
-Experiment code is self-contained and follows the same coding standards as the platform source code. Platform code in `src/platform/` never imports experiment code. Every script of an experiment runs through a Poe task in `pyproject.toml`, in the group `experiments`, named `<name>_<script>`, as `docs/general/experiment_template.md` describes.
 
 ## Redaction profile
 

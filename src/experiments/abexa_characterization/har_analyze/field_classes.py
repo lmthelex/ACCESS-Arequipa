@@ -8,9 +8,9 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-from field_profiling import FieldProfile
-from json_access import as_dict, as_list, get_str
-from name_words import words_of
+from abexa_characterization.common.json_access import as_dict, as_list, get_str
+from abexa_characterization.har_analyze.field_profiling import FieldProfile
+from abexa_characterization.har_analyze.name_words import words_of
 
 CLASSES = ("measured", "derived", "configuration", "identifier", "personal")
 STATUSES = ("proposed", "confirmed")

@@ -6,9 +6,12 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
-from json_access import Scalar
-from source_grouping import DataSource
-from timestamp_parsing import TimestampFormat, detect_format
+from abexa_characterization.common.json_access import Scalar
+from abexa_characterization.common.source_grouping import DataSource
+from abexa_characterization.har_analyze.timestamp_parsing import (
+    TimestampFormat,
+    detect_format,
+)
 
 _NUMERIC_TEXT = re.compile(r"^-?\d+([.,]\d+)?$")
 _LETTERS = re.compile(r"[^\W\d_]+")

@@ -7,9 +7,9 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
-from har_reading import site_of
-from path_placeholders import normalize_path
-from source_grouping import SourceCatalog
+from abexa_characterization.common.har_reading import site_of
+from abexa_characterization.common.path_placeholders import normalize_path
+from abexa_characterization.common.source_grouping import SourceCatalog
 
 _HANDLER_REFERENCE = re.compile(
     r"""["'`]([^"'`\s<>()]{0,200}?\.(?:ashx|aspx|asmx|svc|php)"""

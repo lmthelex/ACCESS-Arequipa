@@ -10,7 +10,13 @@ from html.parser import HTMLParser
 from typing import TypeAlias
 from xml.etree import ElementTree
 
-from json_access import Scalar, as_dict, as_list, load_json, to_scalar
+from abexa_characterization.common.json_access import (
+    Scalar,
+    as_dict,
+    as_list,
+    load_json,
+    to_scalar,
+)
 
 _Groups: TypeAlias = dict[str, list[dict[str, Scalar]]]
 

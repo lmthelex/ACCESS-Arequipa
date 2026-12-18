@@ -7,10 +7,15 @@ import binascii
 import re
 from dataclasses import dataclass
 
-from body_decoding import RecordGroup, decode_body, json_parts, records_from_json
-from har_reading import HarEntry, WebSocketFrame
-from json_access import as_dict, as_list
-from path_placeholders import normalize_path
+from abexa_characterization.common.body_decoding import (
+    RecordGroup,
+    decode_body,
+    json_parts,
+    records_from_json,
+)
+from abexa_characterization.common.har_reading import HarEntry, WebSocketFrame
+from abexa_characterization.common.json_access import as_dict, as_list
+from abexa_characterization.common.path_placeholders import normalize_path
 
 _SOCKET_IO_MESSAGE = re.compile(r"^4([23])(?:/[^,]*,)?\d*(.*)$", re.DOTALL)
 _EVENT_KEYS = (

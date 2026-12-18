@@ -1,6 +1,6 @@
 """Analyze the HAR files and exports of the Abexa characterization.
 
-The task groups the calls of the panels into data sources, profiles their
+The task groups the calls of the modules into data sources, profiles their
 fields, appends new fields to field_classes.toml, compares the position
 records, scans the scripts, and writes report.md in the outputs. Fields that share
 an identifying value with a hidden field are hidden too. It exits with an error
@@ -15,9 +15,28 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from experiment_settings import LOGGER_NAME, add_folder_arguments, configure_logging
-from export_reading import ExportTable, list_export_files, read_export
-from field_classes import (
+from abexa_characterization.common.export_reading import (
+    ExportTable,
+    list_export_files,
+    read_export,
+)
+from abexa_characterization.common.har_reading import (
+    HarError,
+    HarFile,
+    list_har_files,
+    read_har,
+)
+from abexa_characterization.common.settings import (
+    LOGGER_NAME,
+    OUTPUTS_FOLDER,
+    add_folder_arguments,
+    configure_logging,
+)
+from abexa_characterization.common.source_grouping import (
+    SourceCatalog,
+    build_catalog,
+)
+from abexa_characterization.har_analyze.field_classes import (
     FieldClass,
     FieldClassError,
     append_field_classes,
@@ -26,12 +45,21 @@ from field_classes import (
     propose_class,
     read_field_classes,
 )
-from field_profiling import FieldProfile, profile_source
-from har_reading import HarError, HarFile, list_har_files, read_har
-from position_analysis import compare_series, extract_series, measure_timing
-from report_writing import ReportContent, leaked_places, render_report
-from script_scanning import scan_scripts
-from source_grouping import SourceCatalog, build_catalog
+from abexa_characterization.har_analyze.field_profiling import (
+    FieldProfile,
+    profile_source,
+)
+from abexa_characterization.har_analyze.position_analysis import (
+    compare_series,
+    extract_series,
+    measure_timing,
+)
+from abexa_characterization.har_analyze.report_writing import (
+    ReportContent,
+    leaked_places,
+    render_report,
+)
+from abexa_characterization.har_analyze.script_scanning import scan_scripts
 
 _LOGGER = logging.getLogger(LOGGER_NAME)
 _CLASSES_NAME = "field_classes.toml"
@@ -50,28 +78,28 @@ def main() -> None:
     """Analyze the inputs and write the field classes and the report."""
     configure_logging()
     parser = argparse.ArgumentParser(description=__doc__)
-    add_folder_arguments(parser)
+    add_folder_arguments(parser, OUTPUTS_FOLDER / "har_analyze")
     parser.add_argument(
-        "--panel",
+        "--module",
         default=None,
-        help="Panel name whose HAR file and exports to analyze",
+        help="Module name whose HAR file and exports to analyze",
     )
     arguments = parser.parse_args()
     inputs: Path = arguments.inputs
     outputs: Path = arguments.outputs
-    panel: str | None = arguments.panel
-    har_paths = list_har_files(inputs / "har", panel)
+    module: str | None = arguments.module
+    har_paths = list_har_files(inputs / "har", module)
 
     if not har_paths:
         _LOGGER.error(
-            "No HAR file in %s for panel %s", inputs / "har", panel or "any"
+            "No HAR file in %s for module %s", inputs / "har", module or "any"
         )
         raise SystemExit(1)
 
     _LOGGER.info("Analysis of %d HAR files", len(har_paths))
     har_files = _read_har_files(har_paths)
-    panels = [path.stem for path in list_har_files(inputs / "har", None)]
-    exports = _read_exports(inputs / "exports", panels, panel)
+    modules = [path.stem for path in list_har_files(inputs / "har", None)]
+    exports = _read_exports(inputs / "exports", modules, module)
     catalog = build_catalog(har_files, exports)
     source_ids = _source_ids(catalog)
     _LOGGER.info("%d data sources found", len(source_ids))
@@ -132,11 +160,11 @@ def _read_har_files(paths: list[Path]) -> list[HarFile]:
 
 
 def _read_exports(
-    folder: Path, panels: list[str], panel: str | None
+    folder: Path, modules: list[str], module: str | None
 ) -> list[ExportTable]:
     exports = [
         table
-        for export_file in list_export_files(folder, panels, panel)
+        for export_file in list_export_files(folder, modules, module)
         for table in read_export(export_file)
     ]
     _LOGGER.info("%d export tables read", len(exports))

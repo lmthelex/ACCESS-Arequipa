@@ -7,12 +7,22 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from urllib.parse import parse_qsl, unquote_plus
 
-from body_decoding import RecordGroup, decode_body, expand_json_string
-from export_reading import ExportTable
-from har_reading import HarEntry, HarFile, NameValue, platform_site, site_of
-from json_access import Scalar, as_dict, as_list
-from path_placeholders import normalize_path
-from websocket_decoding import decode_connection
+from abexa_characterization.common.body_decoding import (
+    RecordGroup,
+    decode_body,
+    expand_json_string,
+)
+from abexa_characterization.common.export_reading import ExportTable
+from abexa_characterization.common.har_reading import (
+    HarEntry,
+    HarFile,
+    NameValue,
+    platform_site,
+    site_of,
+)
+from abexa_characterization.common.json_access import Scalar, as_dict, as_list
+from abexa_characterization.common.path_placeholders import normalize_path
+from abexa_characterization.common.websocket_decoding import decode_connection
 
 DISPATCH_NAMES = frozenset(
     {
@@ -36,10 +46,10 @@ _FORM_MIME = "x-www-form-urlencoded"
 
 @dataclass(frozen=True)
 class Record:
-    """A flat record of a data source, with the panel and time of its capture."""
+    """A flat record of a data source, with the module and time of its capture."""
 
     values: dict[str, Scalar]
-    panel: str
+    module: str
     captured: datetime
 
 
@@ -51,7 +61,7 @@ class ScriptText:
     text: str
 
 
-def _default_panels() -> set[str]:
+def _default_modules() -> set[str]:
     return set()
 
 
@@ -78,7 +88,7 @@ class DataSource:
     path: str
     dispatch: str
     dispatch_parameters: tuple[NameValue, ...] = ()
-    panels: set[str] = field(default_factory=_default_panels)
+    modules: set[str] = field(default_factory=_default_modules)
     parameter_names: set[str] = field(default_factory=_default_parameter_names)
     formats: Counter[str] = field(default_factory=_default_formats)
     groups: dict[str, list[Record]] = field(default_factory=_default_groups)
@@ -91,20 +101,20 @@ class DataSource:
 
     def add_call(
         self,
-        panel: str,
+        module: str,
         body_format: str,
         groups: tuple[RecordGroup, ...],
         captured: datetime,
     ) -> None:
         """Count one call and keep the records it returned."""
         self.calls += 1
-        self.panels.add(panel)
+        self.modules.add(module)
         self.formats[body_format] += 1
 
         for group in groups:
             records = self.groups.setdefault(group.path, [])
             records.extend(
-                Record(values, panel, captured) for values in group.records
+                Record(values, module, captured) for values in group.records
             )
 
 
@@ -147,7 +157,7 @@ def build_catalog(
 
     for har_file in har_files:
         for entry in har_file.entries:
-            _add_entry(catalog, entry, har_file.panel)
+            _add_entry(catalog, entry, har_file.module)
 
     for export in exports:
         _add_export(catalog, export)
@@ -188,7 +198,7 @@ def request_parameters(entry: HarEntry) -> list[NameValue]:
     return parameters
 
 
-def _add_entry(catalog: SourceCatalog, entry: HarEntry, panel: str) -> None:
+def _add_entry(catalog: SourceCatalog, entry: HarEntry, module: str) -> None:
     kind = entry.kind
 
     if kind == "static":
@@ -204,16 +214,16 @@ def _add_entry(catalog: SourceCatalog, entry: HarEntry, panel: str) -> None:
         return
 
     if entry.frames or entry.resource_type == "websocket":
-        _add_connection(catalog, entry, panel)
+        _add_connection(catalog, entry, module)
         return
 
     if first_party and entry.resource_type == "document" and entry.body:
         catalog.scripts.append(ScriptText(_script_name(entry), entry.body))
 
-    _add_request(catalog, entry, panel)
+    _add_request(catalog, entry, module)
 
 
-def _add_request(catalog: SourceCatalog, entry: HarEntry, panel: str) -> None:
+def _add_request(catalog: SourceCatalog, entry: HarEntry, module: str) -> None:
     parameters = request_parameters(entry)
     dispatch_parameters = _dispatch_parameters(parameters)
     dispatch = ", ".join(f"{item.name}={item.value}" for item in dispatch_parameters)
@@ -233,14 +243,14 @@ def _add_request(catalog: SourceCatalog, entry: HarEntry, panel: str) -> None:
 
     if entry.body_is_binary or not entry.body:
         body_format = "binary" if entry.body_is_binary else "empty"
-        source.add_call(panel, body_format, (), entry.started)
+        source.add_call(module, body_format, (), entry.started)
         return
 
     decoded = decode_body(entry.body, entry.mime)
-    source.add_call(panel, decoded.body_format, decoded.groups, entry.started)
+    source.add_call(module, decoded.body_format, decoded.groups, entry.started)
 
 
-def _add_connection(catalog: SourceCatalog, entry: HarEntry, panel: str) -> None:
+def _add_connection(catalog: SourceCatalog, entry: HarEntry, module: str) -> None:
     path = normalize_path(entry.path)
     parameter_names = {item.name for item in entry.query}
 
@@ -258,7 +268,7 @@ def _add_connection(catalog: SourceCatalog, entry: HarEntry, panel: str) -> None
             )
         )
         source.parameter_names.update(parameter_names)
-        source.add_call(panel, event.body_format, event.groups, event.frame.time)
+        source.add_call(module, event.body_format, event.groups, event.frame.time)
 
 
 def _add_export(catalog: SourceCatalog, export: ExportTable) -> None:
@@ -273,7 +283,9 @@ def _add_export(catalog: SourceCatalog, export: ExportTable) -> None:
             dispatch=dispatch,
         )
     )
-    source.add_call(export.panel, export.body_format, export.groups, export.modified)
+    source.add_call(
+        export.module, export.body_format, export.groups, export.modified
+    )
 
 
 def _dispatch_parameters(parameters: list[NameValue]) -> tuple[NameValue, ...]:

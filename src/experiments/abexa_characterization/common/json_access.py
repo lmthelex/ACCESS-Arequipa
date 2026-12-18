@@ -58,6 +58,38 @@ def get_number(mapping: dict[str, object], key: str) -> float | None:
     return float(value)
 
 
+def select_values(document: object, path: str) -> list[object]:
+    """Return the values at a path such as dt0[].Code, where [] walks an array.
+
+    The path is a list of keys joined by dots. A key that ends with [] walks the
+    array it holds, and [] alone walks the array of the document itself. Values
+    that lack a key are left out.
+    """
+    current: list[object] = [document]
+
+    for segment in path.split(".") if path else []:
+        walks = segment.endswith("[]")
+        key = segment.removesuffix("[]")
+        following: list[object] = []
+
+        for value in current:
+            mapping = as_dict(value)
+
+            if key and (mapping is None or key not in mapping):
+                continue
+
+            selected = mapping[key] if key and mapping is not None else value
+
+            if walks:
+                following.extend(as_list(selected) or [])
+            else:
+                following.append(selected)
+
+        current = following
+
+    return current
+
+
 def to_scalar(value: object) -> Scalar:
     """Return a JSON scalar as it is, and any other value as its text."""
 
